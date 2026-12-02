@@ -33,7 +33,7 @@ scen_actuel = None
 verrou_tests = threading.Lock()
 
 # Fichier de sortie
-RESULTATS_TXT_PATH = RACINE_DEPOT / "plateforme" / "config" / "résultats_AL7.txt"
+RESULTATS_TXT_PATH = RACINE_DEPOT / "plateforme" / "config" / "resultats_AL7.txt"
 
 
 def on_connect(client, userdata, flags, rc):

@@ -1,0 +1,98 @@
+==================================================
+       RAPPORT DE VALIDATION DES SCÉNARIOS AL7
+==================================================
+
+Scénario : NORMAL
+--------------------------------------------------
+  * [NORMAL] Site:ST-VIG-01 (Node 1) | Hauteur:30mm / Seuil:300mm | Tendance:stable | Vitesse:0.0mm/h | Temps avant dépassement:Nonemin | Cause:None | Reçu le:2026-12-02T09:37:22.067Z
+  * [NORMAL] Site:ST-VIG-01 (Node 1) | Hauteur:30mm / Seuil:300mm | Tendance:stable | Vitesse:0.0mm/h | Temps avant dépassement:Nonemin | Cause:None | Reçu le:2026-12-02T10:07:22.067Z
+  * [NORMAL] Site:ST-VIG-01 (Node 1) | Hauteur:30mm / Seuil:300mm | Tendance:stable | Vitesse:0.0mm/h | Temps avant dépassement:Nonemin | Cause:None | Reçu le:2026-12-02T10:37:22.067Z
+  * [NORMAL] Site:ST-VIG-01 (Node 1) | Hauteur:31mm / Seuil:300mm | Tendance:montante | Vitesse:2.0mm/h | Temps avant dépassement:8070.0min | Cause:None | Reçu le:2026-12-02T11:07:22.067Z
+  * [NORMAL] Site:ST-VIG-01 (Node 1) | Hauteur:32mm / Seuil:300mm | Tendance:montante | Vitesse:2.0mm/h | Temps avant dépassement:8040.0min | Cause:None | Reçu le:2026-12-02T11:37:22.067Z
+  * [NORMAL] Site:ST-VIG-01 (Node 1) | Hauteur:33mm / Seuil:300mm | Tendance:montante | Vitesse:2.0mm/h | Temps avant dépassement:8010.0min | Cause:None | Reçu le:2026-12-02T12:07:22.067Z
+  * [NORMAL] Site:ST-VIG-01 (Node 1) | Hauteur:31mm / Seuil:300mm | Tendance:descendante | Vitesse:-4.0mm/h | Temps avant dépassement:Nonemin | Cause:None | Reçu le:2026-12-02T12:37:22.067Z
+  * [NORMAL] Site:ST-VIG-01 (Node 1) | Hauteur:32mm / Seuil:300mm | Tendance:montante | Vitesse:2.0mm/h | Temps avant dépassement:8040.0min | Cause:None | Reçu le:2026-12-02T13:07:22.067Z
+
+Scénario : MONTEE
+--------------------------------------------------
+  * [NORMAL] Site:ST-VIG-02 (Node 2) | Hauteur:30mm / Seuil:300mm | Tendance:stable | Vitesse:0.0mm/h | Temps avant dépassement:Nonemin | Cause:None | Reçu le:2026-12-02T05:07:41.077Z
+  * [NORMAL] Site:ST-VIG-02 (Node 2) | Hauteur:65mm / Seuil:300mm | Tendance:montante | Vitesse:70.0mm/h | Temps avant dépassement:201.4min | Cause:None | Reçu le:2026-12-02T05:37:41.077Z
+  * [NORMAL] Site:ST-VIG-02 (Node 2) | Hauteur:100mm / Seuil:300mm | Tendance:montante | Vitesse:70.0mm/h | Temps avant dépassement:171.4min | Cause:None | Reçu le:2026-12-02T06:07:41.077Z
+  * [NORMAL] Site:ST-VIG-02 (Node 2) | Hauteur:136mm / Seuil:300mm | Tendance:montante | Vitesse:72.0mm/h | Temps avant dépassement:136.7min | Cause:None | Reçu le:2026-12-02T06:37:41.077Z
+  * [NORMAL] Site:ST-VIG-02 (Node 2) | Hauteur:172mm / Seuil:300mm | Tendance:montante | Vitesse:72.0mm/h | Temps avant dépassement:106.7min | Cause:None | Reçu le:2026-12-02T07:07:41.077Z
+  * [NORMAL] Site:ST-VIG-02 (Node 2) | Hauteur:208mm / Seuil:300mm | Tendance:montante | Vitesse:72.0mm/h | Temps avant dépassement:76.7min | Cause:None | Reçu le:2026-12-02T07:37:41.077Z
+  * [NORMAL] Site:ST-VIG-02 (Node 2) | Hauteur:241mm / Seuil:300mm | Tendance:montante | Vitesse:66.0mm/h | Temps avant dépassement:53.6min | Cause:None | Reçu le:2026-12-02T08:07:41.077Z
+  * [NORMAL] Site:ST-VIG-02 (Node 2) | Hauteur:277mm / Seuil:300mm | Tendance:montante | Vitesse:72.0mm/h | Temps avant dépassement:19.2min | Cause:None | Reçu le:2026-12-02T08:37:41.077Z
+
+Scénario : MONTEE_RAPIDE
+--------------------------------------------------
+  * [NORMAL] Site:ST-VIG-03 (Node 3) | Hauteur:30mm / Seuil:300mm | Tendance:stable | Vitesse:0.0mm/h | Temps avant dépassement:Nonemin | Cause:None | Reçu le:2026-12-02T11:38:00.095Z
+  * [NORMAL] Site:ST-VIG-03 (Node 3) | Hauteur:30mm / Seuil:300mm | Tendance:stable | Vitesse:0.0mm/h | Temps avant dépassement:Nonemin | Cause:None | Reçu le:2026-12-02T12:08:00.095Z
+  * [NORMAL] Site:ST-VIG-03 (Node 3) | Hauteur:30mm / Seuil:300mm | Tendance:stable | Vitesse:0.0mm/h | Temps avant dépassement:Nonemin | Cause:None | Reçu le:2026-12-02T12:38:00.095Z
+  * [NORMAL] Site:ST-VIG-03 (Node 3) | Hauteur:151mm / Seuil:300mm | Tendance:montante | Vitesse:242.0mm/h | Temps avant dépassement:36.9min | Cause:None | Reçu le:2026-12-02T13:08:00.095Z
+  * [ALERTE] Site:ST-VIG-03 (Node 3) | Hauteur:272mm / Seuil:300mm | Tendance:montante | Vitesse:242.0mm/h | Temps avant dépassement:6.9min | Cause:montee_rapide | Reçu le:2026-12-02T13:38:00.095Z
+  * [ALERTE] Site:ST-VIG-03 (Node 3) | Hauteur:393mm / Seuil:300mm | Tendance:montante | Vitesse:242.0mm/h | Temps avant dépassement:Nonemin | Cause:seuil | Reçu le:2026-12-02T14:08:00.095Z
+  * [ALERTE] Site:ST-VIG-03 (Node 3) | Hauteur:511mm / Seuil:300mm | Tendance:montante | Vitesse:236.0mm/h | Temps avant dépassement:Nonemin | Cause:seuil | Reçu le:2026-12-02T14:38:00.095Z
+  * [ALERTE] Site:ST-VIG-03 (Node 3) | Hauteur:632mm / Seuil:300mm | Tendance:montante | Vitesse:242.0mm/h | Temps avant dépassement:Nonemin | Cause:seuil | Reçu le:2026-12-02T15:08:00.095Z
+
+Scénario : PIC
+--------------------------------------------------
+  * [NORMAL] Site:ST-VIG-04 (Node 4) | Hauteur:30mm / Seuil:300mm | Tendance:stable | Vitesse:0.0mm/h | Temps avant dépassement:Nonemin | Cause:None | Reçu le:2026-12-02T10:38:19.137Z
+  * [NORMAL] Site:ST-VIG-04 (Node 4) | Hauteur:30mm / Seuil:300mm | Tendance:stable | Vitesse:0.0mm/h | Temps avant dépassement:Nonemin | Cause:None | Reçu le:2026-12-02T11:08:19.137Z
+  * [NORMAL] Site:ST-VIG-04 (Node 4) | Hauteur:30mm / Seuil:300mm | Tendance:stable | Vitesse:0.0mm/h | Temps avant dépassement:Nonemin | Cause:None | Reçu le:2026-12-02T11:38:19.137Z
+  * [NORMAL] Site:ST-VIG-04 (Node 4) | Hauteur:31mm / Seuil:300mm | Tendance:montante | Vitesse:2.0mm/h | Temps avant dépassement:8070.0min | Cause:None | Reçu le:2026-12-02T12:08:19.137Z
+  * [NORMAL] Site:ST-VIG-04 (Node 4) | Hauteur:32mm / Seuil:300mm | Tendance:montante | Vitesse:2.0mm/h | Temps avant dépassement:8040.0min | Cause:None | Reçu le:2026-12-02T12:38:19.137Z
+  * [ALERTE] Site:ST-VIG-04 (Node 4) | Hauteur:500mm / Seuil:300mm | Tendance:montante | Vitesse:936.0mm/h | Temps avant dépassement:Nonemin | Cause:montee_rapide | Reçu le:2026-12-02T13:08:19.137Z
+  * [NORMAL] Site:ST-VIG-04 (Node 4) | Hauteur:31mm / Seuil:300mm | Tendance:descendante | Vitesse:-938.0mm/h | Temps avant dépassement:Nonemin | Cause:None | Reçu le:2026-12-02T13:38:19.137Z
+  * [NORMAL] Site:ST-VIG-04 (Node 4) | Hauteur:32mm / Seuil:300mm | Tendance:montante | Vitesse:2.0mm/h | Temps avant dépassement:8040.0min | Cause:None | Reçu le:2026-12-02T14:08:19.137Z
+
+Scénario : TRAME_PERDUE
+--------------------------------------------------
+  * [NORMAL] Site:ST-VIG-05 (Node 5) | Hauteur:30mm / Seuil:300mm | Tendance:stable | Vitesse:0.0mm/h | Temps avant dépassement:Nonemin | Cause:None | Reçu le:2026-12-02T05:38:38.138Z
+  * [NORMAL] Site:ST-VIG-05 (Node 5) | Hauteur:30mm / Seuil:300mm | Tendance:stable | Vitesse:0.0mm/h | Temps avant dépassement:Nonemin | Cause:None | Reçu le:2026-12-02T06:08:38.138Z
+  * [NORMAL] Site:ST-VIG-05 (Node 5) | Hauteur:30mm / Seuil:300mm | Tendance:stable | Vitesse:0.0mm/h | Temps avant dépassement:Nonemin | Cause:None | Reçu le:2026-12-02T06:38:38.138Z
+  * [NORMAL] Site:ST-VIG-05 (Node 5) | Hauteur:31mm / Seuil:300mm | Tendance:montante | Vitesse:2.0mm/h | Temps avant dépassement:8070.0min | Cause:None | Reçu le:2026-12-02T07:08:38.138Z
+  * [NORMAL] Site:ST-VIG-05 (Node 5) | Hauteur:32mm / Seuil:300mm | Tendance:montante | Vitesse:2.0mm/h | Temps avant dépassement:8040.0min | Cause:None | Reçu le:2026-12-02T07:38:38.138Z
+  * [NORMAL] Site:ST-VIG-05 (Node 5) | Hauteur:33mm / Seuil:300mm | Tendance:montante | Vitesse:2.0mm/h | Temps avant dépassement:8010.0min | Cause:None | Reçu le:2026-12-02T08:08:38.138Z
+  * [NORMAL] Site:ST-VIG-05 (Node 5) | Hauteur:32mm / Seuil:300mm | Tendance:descendante | Vitesse:-1.0mm/h | Temps avant dépassement:Nonemin | Cause:None | Reçu le:2026-12-02T09:08:38.138Z
+
+Scénario : DOUBLON
+--------------------------------------------------
+  * [NORMAL] Site:ST-VIG-06 (Node 6) | Hauteur:30mm / Seuil:300mm | Tendance:stable | Vitesse:0.0mm/h | Temps avant dépassement:Nonemin | Cause:None | Reçu le:2026-12-02T10:38:57.264Z
+  * [NORMAL] Site:ST-VIG-06 (Node 6) | Hauteur:30mm / Seuil:300mm | Tendance:stable | Vitesse:0.0mm/h | Temps avant dépassement:Nonemin | Cause:None | Reçu le:2026-12-02T11:08:57.264Z
+  * [NORMAL] Site:ST-VIG-06 (Node 6) | Hauteur:30mm / Seuil:300mm | Tendance:stable | Vitesse:0.0mm/h | Temps avant dépassement:Nonemin | Cause:None | Reçu le:2026-12-02T11:38:57.264Z
+  * [NORMAL] Site:ST-VIG-06 (Node 6) | Hauteur:31mm / Seuil:300mm | Tendance:montante | Vitesse:2.0mm/h | Temps avant dépassement:8070.0min | Cause:None | Reçu le:2026-12-02T12:08:57.264Z
+  * [NORMAL] Site:ST-VIG-06 (Node 6) | Hauteur:32mm / Seuil:300mm | Tendance:montante | Vitesse:2.0mm/h | Temps avant dépassement:8040.0min | Cause:None | Reçu le:2026-12-02T12:38:57.264Z
+  * [NORMAL] Site:ST-VIG-06 (Node 6) | Hauteur:33mm / Seuil:300mm | Tendance:montante | Vitesse:2.0mm/h | Temps avant dépassement:8010.0min | Cause:None | Reçu le:2026-12-02T13:08:57.264Z
+  * [NORMAL] Site:ST-VIG-06 (Node 6) | Hauteur:31mm / Seuil:300mm | Tendance:descendante | Vitesse:-4.0mm/h | Temps avant dépassement:Nonemin | Cause:None | Reçu le:2026-12-02T13:38:57.264Z
+  * [NORMAL] Site:ST-VIG-06 (Node 6) | Hauteur:31mm / Seuil:300mm | Tendance:stable | Vitesse:0.0mm/h | Temps avant dépassement:Nonemin | Cause:None | Reçu le:2026-12-02T13:41:57.264Z
+  * [NORMAL] Site:ST-VIG-06 (Node 6) | Hauteur:32mm / Seuil:300mm | Tendance:montante | Vitesse:2.22mm/h | Temps avant dépassement:7243.2min | Cause:None | Reçu le:2026-12-02T14:08:57.264Z
+
+Scénario : CAPTEUR_MUET
+--------------------------------------------------
+  * [NORMAL] Site:ST-VIG-07 (Node 7) | Hauteur:30mm / Seuil:300mm | Tendance:stable | Vitesse:0.0mm/h | Temps avant dépassement:Nonemin | Cause:None | Reçu le:2026-12-02T13:09:16.179Z
+  * [NORMAL] Site:ST-VIG-07 (Node 7) | Hauteur:30mm / Seuil:300mm | Tendance:stable | Vitesse:0.0mm/h | Temps avant dépassement:Nonemin | Cause:None | Reçu le:2026-12-02T13:39:16.179Z
+  * [NORMAL] Site:ST-VIG-07 (Node 7) | Hauteur:30mm / Seuil:300mm | Tendance:stable | Vitesse:0.0mm/h | Temps avant dépassement:Nonemin | Cause:None | Reçu le:2026-12-02T14:09:16.179Z
+  * [NORMAL] Site:ST-VIG-07 (Node 7) | Hauteur:31mm / Seuil:300mm | Tendance:montante | Vitesse:2.0mm/h | Temps avant dépassement:8070.0min | Cause:None | Reçu le:2026-12-02T14:39:16.179Z
+  * [NORMAL] Site:ST-VIG-07 (Node 7) | Hauteur:32mm / Seuil:300mm | Tendance:montante | Vitesse:2.0mm/h | Temps avant dépassement:8040.0min | Cause:None | Reçu le:2026-12-02T15:09:16.179Z
+
+Scénario : MESURE_INVALIDE
+--------------------------------------------------
+  * [NORMAL] Site:ST-VIG-08 (Node 8) | Hauteur:30mm / Seuil:300mm | Tendance:stable | Vitesse:0.0mm/h | Temps avant dépassement:Nonemin | Cause:None | Reçu le:2026-12-02T11:39:29.592Z
+  * [NORMAL] Site:ST-VIG-08 (Node 8) | Hauteur:30mm / Seuil:300mm | Tendance:stable | Vitesse:0.0mm/h | Temps avant dépassement:Nonemin | Cause:None | Reçu le:2026-12-02T12:09:29.592Z
+  * [NORMAL] Site:ST-VIG-08 (Node 8) | Hauteur:30mm / Seuil:300mm | Tendance:stable | Vitesse:0.0mm/h | Temps avant dépassement:Nonemin | Cause:None | Reçu le:2026-12-02T12:39:29.592Z
+  * [NORMAL] Site:ST-VIG-08 (Node 8) | Hauteur:33mm / Seuil:300mm | Tendance:montante | Vitesse:2.0mm/h | Temps avant dépassement:8010.0min | Cause:None | Reçu le:2026-12-02T14:09:29.592Z
+  * [NORMAL] Site:ST-VIG-08 (Node 8) | Hauteur:31mm / Seuil:300mm | Tendance:descendante | Vitesse:-4.0mm/h | Temps avant dépassement:Nonemin | Cause:None | Reçu le:2026-12-02T14:39:29.592Z
+  * [NORMAL] Site:ST-VIG-08 (Node 8) | Hauteur:32mm / Seuil:300mm | Tendance:montante | Vitesse:2.0mm/h | Temps avant dépassement:8040.0min | Cause:None | Reçu le:2026-12-02T15:09:29.592Z
+
+Scénario : BATTERIE_FAIBLE
+--------------------------------------------------
+  * [NORMAL] Site:ST-VIG-09 (Node 9) | Hauteur:30mm / Seuil:300mm | Tendance:stable | Vitesse:0.0mm/h | Temps avant dépassement:Nonemin | Cause:None | Reçu le:2026-12-02T10:09:48.602Z
+  * [NORMAL] Site:ST-VIG-09 (Node 9) | Hauteur:30mm / Seuil:300mm | Tendance:stable | Vitesse:0.0mm/h | Temps avant dépassement:Nonemin | Cause:None | Reçu le:2026-12-02T10:39:48.602Z
+  * [NORMAL] Site:ST-VIG-09 (Node 9) | Hauteur:30mm / Seuil:300mm | Tendance:stable | Vitesse:0.0mm/h | Temps avant dépassement:Nonemin | Cause:None | Reçu le:2026-12-02T11:09:48.602Z
+  * [NORMAL] Site:ST-VIG-09 (Node 9) | Hauteur:31mm / Seuil:300mm | Tendance:montante | Vitesse:2.0mm/h | Temps avant dépassement:8070.0min | Cause:None | Reçu le:2026-12-02T11:39:48.602Z
+  * [NORMAL] Site:ST-VIG-09 (Node 9) | Hauteur:32mm / Seuil:300mm | Tendance:montante | Vitesse:2.0mm/h | Temps avant dépassement:8040.0min | Cause:None | Reçu le:2026-12-02T12:09:48.602Z
+  * [NORMAL] Site:ST-VIG-09 (Node 9) | Hauteur:33mm / Seuil:300mm | Tendance:montante | Vitesse:2.0mm/h | Temps avant dépassement:8010.0min | Cause:None | Reçu le:2026-12-02T12:39:48.602Z
+  * [NORMAL] Site:ST-VIG-09 (Node 9) | Hauteur:31mm / Seuil:300mm | Tendance:descendante | Vitesse:-4.0mm/h | Temps avant dépassement:Nonemin | Cause:None | Reçu le:2026-12-02T13:09:48.602Z
+  * [NORMAL] Site:ST-VIG-09 (Node 9) | Hauteur:32mm / Seuil:300mm | Tendance:montante | Vitesse:2.0mm/h | Temps avant dépassement:8040.0min | Cause:None | Reçu le:2026-12-02T13:39:48.602Z
+

@@ -54,3 +54,9 @@ emulateur/banc*
 emulateur/test_modes
 emulateur/encodeur.o
 
+# --- Sauvegardes locales de la passerelle ---
+*.sqlite3
+*.dump
+*.avant-restauration-*
+passerelle/resilience/sauvegarde/sauvegarde.env
+**/sauvegarde_*/

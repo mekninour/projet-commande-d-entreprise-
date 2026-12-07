@@ -1,0 +1,7 @@
+[Unit]
+Description=Sauvegarde des donnees PCE92
+
+[Service]
+Type=oneshot
+ExecStart=%h/projet-commande-d-entreprise-/passerelle/resilience/sauvegarde/sauvegarder.sh
+UMask=0077

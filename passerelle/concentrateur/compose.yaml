@@ -1,0 +1,18 @@
+services:
+  udp-packet-forwarder:
+    image: rakwireless/udp-packet-forwarder:v2.4.9
+    restart: unless-stopped
+    network_mode: host
+    devices:
+      - /dev/spidev0.0:/dev/spidev0.0
+      - /dev/gpiochip0:/dev/gpiochip0
+    environment:
+      MODEL: RAK5146
+      INTERFACE: SPI
+      BAND: eu_863_870
+      GATEWAY_EUI_SOURCE: chip
+      SERVER_HOST: 127.0.0.1
+      SERVER_PORT: "1700"
+      USE_LIBGPIOD: "1"
+      GPIO_CHIP: gpiochip0
+      RESET_GPIO: "17"

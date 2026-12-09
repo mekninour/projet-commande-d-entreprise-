@@ -25,3 +25,24 @@ services:
     volumes:
       - ./data:/data                      # base pce92.db partagée avec Node-RED
       - ./moteur:/work                    # moteur_alerte.py + plateforme/config/seuils.csv
+
+  # Relais OPAL (G2, essai R2) : file d'attente des alertes et envoi différé vers l'extérieur.
+  # Même image que le moteur (Python + paho-mqtt < 2). Voir relais_opal/README.md.
+  relais-opal:
+    image: opal/moteur-alerte:local
+    container_name: relais-opal
+    restart: unless-stopped
+    network_mode: host                    # Mosquitto local sur localhost:1883
+    depends_on:
+      - moteur
+    environment:
+      - TZ=Europe/Paris
+      # À ADAPTER : serveur MQTT d'OPAL (adresse, port, identifiants), quand OPALimpact les donne.
+      # Par défaut : serveur de test du PC, joint par un tunnel SSH sur localhost:18830.
+      - OPAL_HOTE=localhost
+      - OPAL_PORT=18830
+      - OPAL_PREFIXE=opal/v1/stations
+    volumes:
+      - ./data:/data                      # file d'attente export_opal.db
+      - ./relais_opal:/relais:ro          # relais_opal.py
+    command: ["python", "/relais/relais_opal.py"]

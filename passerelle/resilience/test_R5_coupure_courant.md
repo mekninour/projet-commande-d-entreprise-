@@ -8,18 +8,22 @@ Durée prévue : environ 30 minutes. Le résultat obtenu sera rempli pendant la 
 
 Utiliser une séance d'essai convenue avec l'équipe. Faire d'abord une sauvegarde complète et vérifier qu'elle est sur un support distinct de la carte SD. La perte de courant peut interrompre une écriture : ne pas tester sur l'unique copie des données utiles.
 
-Activer le démarrage de Docker, Node-RED et du moteur avec le guide d'installation. Les services Compose ont `restart: unless-stopped` ; un conteneur arrêté manuellement avant l'essai ne redémarrera pas automatiquement.
+Activer le démarrage de Docker avec le guide d'installation. Node-RED et le moteur sont les conteneurs `nodered` et `moteur-alerte`, lancés depuis `~/nodered`. Les deux services Compose ont `restart: unless-stopped` ; un conteneur arrêté manuellement avant l'essai ne redémarrera pas automatiquement.
 
 ```bash
-systemctl is-enabled docker nodered pce92-moteur
-systemctl is-active docker nodered pce92-moteur
+systemctl is-enabled docker
+systemctl is-active docker
+sudo docker ps
+sudo docker inspect -f '{{.Name}} {{.HostConfig.RestartPolicy.Name}} {{.State.Running}} {{.State.StartedAt}}' nodered moteur-alerte
+cd ~/nodered
+sudo docker compose ps
 cd ~/chirpstack-docker
-docker compose ps
+sudo docker compose ps
 cd ~/lora-forwarder
-docker compose ps
+sudo docker compose ps
 ```
 
-Résultat attendu : services activés et actifs, conteneurs démarrés. Conserver leurs sorties.
+Résultat attendu : Docker activé et actif, les deux conteneurs en cours d'exécution avec la politique `unless-stopped`. Conserver les identifiants et dates de démarrage pour les comparer après la coupure. Les réglages du moteur utilisé par l'essai sont dans `~/nodered/moteur/plateforme/config/seuils.csv`.
 
 ## Déroulement
 
@@ -28,10 +32,10 @@ Résultat attendu : services activés et actifs, conteneurs démarrés. Conserve
 
    ```bash
    mkdir -p ~/preuves-pce92/R5
-   sqlite3 -header -csv ~/.node-red/pce92.db \
+   sqlite3 -header -csv ~/nodered/data/pce92.db \
      'SELECT id,node_id,seq,received_at,water_mm FROM mesures ORDER BY id;' \
      > ~/preuves-pce92/R5/mesures-avant.csv
-   sqlite3 ~/.node-red/pce92.db 'PRAGMA quick_check; SELECT COUNT(*) FROM mesures;'
+   sqlite3 ~/nodered/data/pce92.db 'PRAGMA quick_check; SELECT COUNT(*) FROM mesures;'
    date -u +%FT%TZ
    ```
 
@@ -42,21 +46,25 @@ Résultat attendu : services activés et actifs, conteneurs démarrés. Conserve
 ## Vérification
 
 ```bash
-systemctl is-active docker nodered pce92-moteur
-systemctl --failed
+systemctl is-active docker
+sudo docker ps
+sudo docker inspect -f '{{.Name}} {{.HostConfig.RestartPolicy.Name}} {{.State.Running}} {{.State.StartedAt}}' nodered moteur-alerte
 timedatectl status
+cd ~/nodered
+sudo docker compose ps
 cd ~/chirpstack-docker
-docker compose ps
+sudo docker compose ps
 cd ~/lora-forwarder
-docker compose ps
-sqlite3 ~/.node-red/pce92.db 'PRAGMA quick_check; SELECT COUNT(*) FROM mesures;'
-sqlite3 -header -csv ~/.node-red/pce92.db \
+sudo docker compose ps
+sqlite3 ~/nodered/data/pce92.db 'PRAGMA quick_check; SELECT COUNT(*) FROM mesures;'
+sqlite3 -header -csv ~/nodered/data/pce92.db \
   'SELECT id,node_id,seq,received_at,water_mm FROM mesures ORDER BY id;' \
   > ~/preuves-pce92/R5/mesures-apres.csv
-journalctl -b -u nodered -u pce92-moteur --no-pager > ~/preuves-pce92/R5/services-apres.txt
+sudo docker logs --since 30m moteur-alerte > ~/preuves-pce92/R5/moteur-apres.txt 2>&1
+sudo docker logs --since 30m nodered > ~/preuves-pce92/R5/nodered-apres.txt 2>&1
 ```
 
-Comparer les deux exports : chaque ligne de `mesures-avant.csv` doit être retrouvée après le redémarrage. Vérifier l'historique dans le tableau de bord. Noter le premier nouveau `seq` et comparer avec le journal de l'émetteur.
+Vérifier que **les deux conteneurs sont repartis seuls**, sans `docker compose up` ni démarrage manuel : ils sont `Up`, leur politique reste `unless-stopped` et leur date de démarrage est postérieure à la remise sous tension. Comparer les deux exports : chaque ligne de `mesures-avant.csv` doit être retrouvée après le redémarrage. Vérifier l'historique dans le tableau de bord. Noter le premier nouveau `seq` et comparer avec le journal de l'émetteur.
 
 Répéter ensuite un redémarrage sans accès Internet, en conservant le réseau local, pour observer l'heure avant la première synchronisation. Noter une date erronée plutôt que de considérer les mesures comme correctement datées.
 
@@ -75,6 +83,8 @@ Date et opérateur :
 Durée réelle de la coupure :
 
 Temps de reprise SSH, ChirpStack, Node-RED et moteur :
+
+Redémarrage automatique de `nodered` et `moteur-alerte`, politiques et dates observées :
 
 Nombre de mesures avant et après, lignes manquantes :
 

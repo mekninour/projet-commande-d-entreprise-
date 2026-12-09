@@ -1,0 +1,5 @@
+21:02:13Z ping=1 ssh=1 chirpstack=200 nodered=200 dashboard=200
+21:05:27Z ping=0 ssh=0
+21:08:09Z ping=0 ssh=1
+21:08:17Z ping=1 ssh=1 chirpstack=0 nodered=0 dashboard=0
+21:08:28Z ping=1 ssh=1 chirpstack=200 nodered=200 dashboard=200

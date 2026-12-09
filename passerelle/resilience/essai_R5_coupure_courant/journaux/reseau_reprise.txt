@@ -1,0 +1,6 @@
+avant: 21:04:56 sync=no
+default via 192.168.137.1 dev eth0 proto static metric 100 
+default via 10.60.247.122 dev wlan0 proto dhcp src 10.60.247.99 metric 600 
+route eth0 supprimée à 21:04:56 (heure du Pi)
+après: 21:09:04 sync=yes
+rtt min/avg/max/mdev = 22.588/22.588/22.588/0.000 ms

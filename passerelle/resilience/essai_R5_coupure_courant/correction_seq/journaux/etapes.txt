@@ -1,0 +1,6 @@
+=== redémarrage 1 du conteneur nodered 21:41:21
+9 Dec 22:41:26 - [info] [function:Démarrage : recharger la mémoire seq] Mémoire seq rechargée depuis la base : 3:158, 51:97, 52:17, 53:18, 54:13, 71:97, 72:17, 73:23, 74:11, 75:11, 76:97, 81:5, 98:12
+=== redémarrage 2 du conteneur nodered 21:41:36
+9 Dec 22:41:40 - [info] [function:Démarrage : recharger la mémoire seq] Mémoire seq rechargée depuis la base : 3:158, 51:97, 52:17, 53:18, 54:13, 71:97, 72:17, 73:23, 74:11, 75:11, 76:97, 81:5, 98:20
+=== redémarrage du Pi (sudo reboot) 21:42:04
+9 Dec 22:42:51 - [info] [function:Démarrage : recharger la mémoire seq] Mémoire seq rechargée depuis la base : 3:158, 51:97, 52:17, 53:18, 54:13, 71:97, 72:17, 73:23, 74:11, 75:11, 76:97, 81:5, 98:21

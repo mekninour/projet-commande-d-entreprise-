@@ -58,7 +58,12 @@ Une trame illisible (pas de `payload_hex`, mauvaise longueur, `node_id` = 0) est
   - ce seq avait été compté comme perdu : **trame reçue en retard** (le capteur renvoie ses mesures après une coupure radio). Elle n'est **pas** publiée sur `pce92/mesures` : le contrat v1.2 ne donne pas l'heure de mesure, et une ancienne mesure ne doit pas déclencher une alerte nouvelle (L1, annexe A). Elle est publiée dans un événement `trame_en_retard`, avec sa mesure et une **heure de mesure estimée** (dernière trame reçue − retard × `next_min`). Elle est donc gardée dans le journal des événements, et elle ne compte plus comme perdue ;
   - sinon : **retour en arrière du compteur** (redémarrage du nœud, choix B1 hors contrat). La mesure est gardée, un événement `retour_seq` est publié, et la mémoire du nœud repart de cette trame.
 
-Node-RED garde en mémoire, pour chaque nœud, le dernier seq, les **64 dernières trames reçues** et les seq perdus récents. Une trame plus ancienne que ces 64 trames est traitée comme un redémarrage. Cette mémoire repart de zéro à chaque redémarrage de Node-RED, et la première trame suivante n'est alors pas contrôlée.
+Node-RED garde en mémoire, pour chaque nœud, le dernier seq, les **64 dernières trames reçues** et les seq perdus récents. Une trame plus ancienne que ces 64 trames est traitée comme un redémarrage.
+
+**Au démarrage de Node-RED (ou du Pi)**, cette mémoire est relue dans la base de S3 (`Démarrage : recharger la mémoire seq`) : les 64 dernières mesures de chaque nœud, prises dans l'ordre d'enregistrement (l'horloge du Pi peut être fausse au redémarrage), leurs `lost_before`, et les trames reçues en retard. Les trames perdues pendant l'arrêt sont donc signalées sur la première trame qui suit (`lost_before`, événement `trames_perdues`). Ce défaut a été vu pendant l'essai R5 ; la correction est vérifiée dans `passerelle/resilience/essai_R5_coupure_courant/correction_seq/`.
+- Il faut le flux S3 (nœud de configuration de la base `/data/pce92.db`). Sans base, ou avant la création des tables, la lecture échoue sans conséquence et la mémoire part de zéro, comme avant.
+- Un nœud absent de la base (jamais reçu) n'a pas de mémoire : sa première trame n'est pas contrôlée.
+- La lecture a lieu 0,1 s après le démarrage. Une trame qui arriverait avant (très improbable) n'est pas contrôlée, et la mémoire de ce nœud n'est pas remplacée.
 
 **Sorties**
 
@@ -87,7 +92,7 @@ Le chemin s'écrit avec des `/`, même sous Windows. Redémarrer ensuite Node-RE
 
 Les événements s'affichent dans l'onglet debug de Node-RED, et dans la vue technique.
 
-**4. Tests sans Node-RED** : `node test_s2.js`, depuis ce dossier. Le test lit les fonctions de `s2_reception.json` et les exécute sur des suites de trames (pertes, doublons immédiats et en retard, trames en retard, redémarrage du nœud) et sur des uplinks ChirpStack.
+**4. Tests sans Node-RED** : `node test_s2.js`, depuis ce dossier. Le test lit les fonctions de `s2_reception.json` et les exécute sur des suites de trames (pertes, doublons immédiats et en retard, trames en retard, redémarrage du nœud, redémarrage de Node-RED avec la mémoire relue dans la base) et sur des uplinks ChirpStack.
 
 ## S3 – Stockage de l'historique
 

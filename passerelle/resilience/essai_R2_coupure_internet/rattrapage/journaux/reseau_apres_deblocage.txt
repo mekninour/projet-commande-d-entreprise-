@@ -1,0 +1,6 @@
+=== apres-deblocage : 2026-12-09T22:31:26Z
+aucune route par défaut
+ping: connect: Network is unreachable
+HTTP 000
+port 18830 non bloqué
+file relais : total 67 en attente 0

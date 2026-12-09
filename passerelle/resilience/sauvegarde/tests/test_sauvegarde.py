@@ -77,12 +77,15 @@ class SauvegardeTest(unittest.TestCase):
 
     def setUp(self):
         self.dossier = Path(tempfile.mkdtemp(prefix="essai d'Amine ", dir=self.root))
-        self.nr = self.dossier / 'node red'
+        self.nodered = self.dossier / 'nodered'
+        self.nr = self.nodered / 'data'
+        self.moteur_config = self.nodered / 'moteur/plateforme/config'
         self.cs = self.dossier / 'chirpstack'
         self.fwd = self.dossier / 'forwarder'
         self.projet = self.dossier / 'projet'
         self.backups = self.dossier / 'copies'
-        for d in [self.nr, self.cs/'configuration/chirpstack', self.fwd, self.projet/'plateforme/config']:
+        for d in [self.nr, self.cs/'configuration/chirpstack', self.fwd,
+                  self.moteur_config, self.nodered/'codec', self.projet/'plateforme/config']:
             d.mkdir(parents=True)
         (self.cs/'configuration/chirpstack/chirpstack.toml').write_text('[network]\nnet_id="000000"\n')
         (self.cs/'configuration/chirpstack/chirpstack.toml').chmod(0o644)
@@ -91,8 +94,18 @@ class SauvegardeTest(unittest.TestCase):
         (self.fwd/'compose.yaml').write_text('services: {}\n')
         (self.nr/'settings.js').write_text('module.exports = {};\n')
         (self.nr/'flows.json').write_text('[]\n')
+        (self.nr/'flows_cred.json').write_text('{}\n')
+        (self.nr/'.config.runtime.json').write_text('{}\n')
+        shutil.copy(DEPOT/'plateforme/pi-nodered/docker-compose.yml', self.nodered/'docker-compose.yml')
+        shutil.copy(DEPOT/'trame/decodeur/codec.js', self.nodered/'codec/codec.js')
+        for f in ['Dockerfile', 'moteur_alerte.py']:
+            shutil.copy(DEPOT/'plateforme/pi-nodered/moteur'/f, self.nodered/'moteur'/f)
         for f in ['seuils.csv', 'parametres_alerte.json']:
-            shutil.copy(DEPOT/'plateforme/config'/f, self.projet/'plateforme/config'/f)
+            shutil.copy(DEPOT/'plateforme/pi-nodered/moteur/plateforme/config'/f, self.moteur_config/f)
+            # Une ancienne configuration du dépôt ne doit pas remplacer celle en service.
+            (self.projet/'plateforme/config'/f).write_text('ancienne configuration du dépôt\n')
+        self.fichiers_docker = {p.relative_to(self.nodered): p.read_bytes()
+                               for p in self.nodered.rglob('*') if p.is_file()}
         self.base = self.nr / 'pce92.db'
         self.conn = sqlite3.connect(self.base)
         self.conn.executescript((DEPOT/'plateforme/flows/s3_schema.sql').read_text())
@@ -118,7 +131,7 @@ class SauvegardeTest(unittest.TestCase):
             commande(['psql', '-d', self.db_pg, '-v', 'ON_ERROR_STOP=1', '-c',
                       "CREATE TABLE controle (id integer PRIMARY KEY, nom text); INSERT INTO controle VALUES (1,'passerelle'),(2,'application'),(3,'noeud');"], env=self.env)
         self.config = self.dossier / 'sauvegarde.env'
-        self.valeurs = dict(PROJECT_DIR=self.projet, SQLITE_DB=self.base, NODE_RED_DIR=self.nr,
+        self.valeurs = dict(PROJECT_DIR=self.projet, NODE_RED_ROOT=self.nodered,
                             CHIRPSTACK_DIR=self.cs, FORWARDER_DIR=self.fwd, BACKUP_DIR=self.backups,
                             REQUIRE_MOUNT=0, KEEP=7, PG_MODE='none' if SQLITE_SEULE else 'local',
                             PG_USER='chirpstack', PG_DB=self.db_pg)
@@ -151,6 +164,10 @@ class SauvegardeTest(unittest.TestCase):
         self.conn.close(); self.conn = None
         self.base.unlink()
         (self.nr/'settings.js').write_text('modifie\n')
+        for p in ['docker-compose.yml', 'codec', 'moteur']:
+            cible = self.nodered/p
+            if cible.is_dir(): shutil.rmtree(cible)
+            else: cible.unlink()
         if not SQLITE_SEULE:
             commande(['psql', '-d', self.db_pg, '-c', 'DROP TABLE controle;'], env=self.env)
         self.restaurer(copie)
@@ -158,6 +175,10 @@ class SauvegardeTest(unittest.TestCase):
             self.assertEqual(c.execute('SELECT * FROM mesures ORDER BY id').fetchall(), self.attendues)
             self.assertEqual(c.execute('SELECT * FROM evenements ORDER BY id').fetchall(), self.evenements)
         self.assertEqual((self.nr/'settings.js').read_text(), 'module.exports = {};\n')
+        for rel, contenu in self.fichiers_docker.items():
+            self.assertEqual((self.nodered/rel).read_bytes(), contenu, str(rel))
+        for rel in ['data/pce92.db', 'data/flows_cred.json', 'data/.config.runtime.json']:
+            self.assertEqual((self.nodered/rel).stat().st_mode & 0o777, 0o600)
         self.assertEqual((self.cs/'configuration/chirpstack/chirpstack.toml').stat().st_mode & 0o777, 0o644)
         if not SQLITE_SEULE:
             r=commande(['psql', '-d', self.db_pg, '-Atc', 'SELECT count(*) FROM controle;'], env=self.env)
@@ -195,8 +216,13 @@ class SauvegardeTest(unittest.TestCase):
     def test_06_restauration_des_configurations_seules(self):
         self.sauvegarder(); copie=self.derniere()
         (self.nr/'settings.js').unlink()
+        shutil.rmtree(self.nodered/'codec')
+        shutil.rmtree(self.nodered/'moteur')
+        (self.nodered/'docker-compose.yml').unlink()
         self.restaurer(copie, '--config-seule')
-        self.assertEqual((self.nr/'settings.js').read_text(), 'module.exports = {};\n')
+        for rel, contenu in self.fichiers_docker.items():
+            self.assertEqual((self.nodered/rel).read_bytes(), contenu, str(rel))
+        self.assertEqual(self.conn.execute('SELECT * FROM mesures ORDER BY id').fetchall(), self.attendues)
 
     def test_07_conserver_la_base_precedente(self):
         self.sauvegarder(); copie=self.derniere()

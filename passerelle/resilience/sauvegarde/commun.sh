@@ -9,8 +9,9 @@ journal() { printf '%s %s\n' "$(date -u +%FT%TZ)" "$*"; }
 
 SCRIPT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 PROJECT_DIR=$(cd "$SCRIPT_DIR/../../.." && pwd)
-SQLITE_DB="$HOME/.node-red/pce92.db"
-NODE_RED_DIR="$HOME/.node-red"
+NODE_RED_ROOT="$HOME/nodered"
+NODE_RED_DIR=""
+SQLITE_DB=""
 CHIRPSTACK_DIR="$HOME/chirpstack-docker"
 FORWARDER_DIR="$HOME/lora-forwarder"
 BACKUP_DIR="$HOME/sauvegardes-pce92"
@@ -23,6 +24,10 @@ PG_USER=chirpstack
 PG_DB=chirpstack
 CONFIG_FILE=${PCE92_BACKUP_CONFIG:-$HOME/.config/pce92/sauvegarde.env}
 [[ ! -f "$CONFIG_FILE" ]] || source "$CONFIG_FILE"
+# Dériver les chemins après le chargement : NODE_RED_ROOT suffit pour déplacer
+# l'installation de test, tout en permettant de choisir une autre base.
+NODE_RED_DIR=${NODE_RED_DIR:-$NODE_RED_ROOT/data}
+SQLITE_DB=${SQLITE_DB:-$NODE_RED_DIR/pce92.db}
 
 besoin sqlite3
 besoin python3
@@ -59,7 +64,7 @@ copier_fichier() {
 }
 copier_configs() {
     local destination=$1 fichier
-    mkdir -p "$destination"/{chirpstack,forwarder,node-red,projet}
+    mkdir -p "$destination"/{chirpstack,forwarder,node-red,nodered}
     if [[ -d "$CHIRPSTACK_DIR/configuration" ]]; then
         cp -a -- "$CHIRPSTACK_DIR/configuration" "$destination/chirpstack/"
     elif [[ "$PG_MODE" != none ]]; then
@@ -68,14 +73,17 @@ copier_configs() {
     for fichier in docker-compose.yml docker-compose.yaml compose.yml compose.yaml .env; do
         copier_fichier "$CHIRPSTACK_DIR/$fichier" "$destination/chirpstack/$fichier"
         copier_fichier "$FORWARDER_DIR/$fichier" "$destination/forwarder/$fichier"
+        copier_fichier "$NODE_RED_ROOT/$fichier" "$destination/nodered/$fichier"
     done
     [[ ! -d "$FORWARDER_DIR/config" ]] || cp -a -- "$FORWARDER_DIR/config" "$destination/forwarder/"
     for fichier in "$NODE_RED_DIR"/flows*.json "$NODE_RED_DIR"/settings.js \
         "$NODE_RED_DIR"/package.json "$NODE_RED_DIR"/package-lock.json "$NODE_RED_DIR"/.config.runtime.json; do
         copier_fichier "$fichier" "$destination/node-red/$(basename "$fichier")"
     done
-    for fichier in seuils.csv parametres_alerte.json; do
-        copier_fichier "$PROJECT_DIR/plateforme/config/$fichier" "$destination/projet/$fichier"
+    # Le moteur en service lit moteur/plateforme/config/, pas le dépôt Git.
+    # Copier tout le code et les réglages réellement déployés, ainsi que le codec.
+    for fichier in codec moteur; do
+        [[ ! -d "$NODE_RED_ROOT/$fichier" ]] || cp -a -- "$NODE_RED_ROOT/$fichier" "$destination/nodered/"
     done
     # Le parent privé protège les secrets ; conserver les droits des TOML
     # afin que les conteneurs puissent les relire après restauration.
@@ -83,12 +91,14 @@ copier_configs() {
 }
 restaurer_configs() {
     local source=$1 dossier cible fichier
-    for dossier in chirpstack forwarder node-red projet; do
+    for dossier in chirpstack forwarder node-red nodered projet; do
         case "$dossier" in
             chirpstack) cible=$CHIRPSTACK_DIR ;;
             forwarder) cible=$FORWARDER_DIR ;;
             node-red) cible=$NODE_RED_DIR ;;
-            projet) cible=$PROJECT_DIR/plateforme/config ;;
+            nodered) cible=$NODE_RED_ROOT ;;
+            # Compatibilité avec les copies créées avant l'installation Docker.
+            projet) cible=$NODE_RED_ROOT/moteur/plateforme/config ;;
         esac
         if [[ -d "$source/$dossier" ]]; then
             mkdir -p "$cible"
@@ -96,7 +106,7 @@ restaurer_configs() {
         fi
     done
     # Ces fichiers sont privés même si le support USB ne conserve pas les droits.
-    for fichier in "$CHIRPSTACK_DIR/.env" "$NODE_RED_DIR/flows_cred.json" "$NODE_RED_DIR/.config.runtime.json"; do
+    for fichier in "$CHIRPSTACK_DIR/.env" "$NODE_RED_ROOT/.env" "$NODE_RED_DIR/flows_cred.json" "$NODE_RED_DIR/.config.runtime.json"; do
         [[ ! -f "$fichier" ]] || chmod 600 "$fichier"
     done
 }

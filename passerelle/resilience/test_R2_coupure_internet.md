@@ -6,9 +6,9 @@ Durée prévue : environ 30 minutes. La fiche est prête pour la séance matéri
 
 ## Préparation
 
-Le Pi, le packet forwarder, ChirpStack, Mosquitto, Node-RED et le moteur sont démarrés. Le PC de consultation reste sur le même réseau local. Ouvrir le tableau de bord et une session SSH.
+Le Pi, le packet forwarder, ChirpStack, Mosquitto et les conteneurs `nodered` et `moteur-alerte` sont démarrés (`sudo docker ps`). Le PC de consultation reste sur le même réseau local. Ouvrir le tableau de bord et une session SSH.
 
-Utiliser le nœud réel si disponible. Sinon, lancer l'injecteur **sur le Pi**, pour ne pas dépendre d'une liaison Internet. Pour un essai applicatif distinct, ajouter dans `plateforme/config/seuils.csv` une ligne `60000,ESSAI-R2,300`, sans modifier les lignes existantes. Le moteur la lira à la mesure suivante.
+Utiliser le nœud réel si disponible. Sinon, lancer l'injecteur **sur le Pi**, pour ne pas dépendre d'une liaison Internet. Pour un essai applicatif distinct, ajouter dans `~/nodered/moteur/plateforme/config/seuils.csv` une ligne `60000,ESSAI-R2,300`, sans modifier les lignes existantes. Le moteur la lira à la mesure suivante.
 
 Préparer les preuves :
 
@@ -17,7 +17,8 @@ mkdir -p ~/preuves-pce92/R2
 date -u +%FT%TZ | tee ~/preuves-pce92/R2/debut.txt
 timedatectl status > ~/preuves-pce92/R2/heure-avant.txt
 ip -4 route show default > ~/preuves-pce92/R2/route-avant.txt
-sqlite3 ~/.node-red/pce92.db 'SELECT COALESCE(MAX(id),0) FROM mesures;' \
+sudo docker ps > ~/preuves-pce92/R2/conteneurs-avant.txt
+sqlite3 ~/nodered/data/pce92.db 'SELECT COALESCE(MAX(id),0) FROM mesures;' \
   | tee ~/preuves-pce92/R2/dernier-id-avant.txt
 ```
 
@@ -60,11 +61,13 @@ Noter l'identifiant du nœud suivi et le dernier `seq`. Dans la suite, remplacer
 ## Vérification
 
 ```bash
-sqlite3 -header -csv ~/.node-red/pce92.db \
+sqlite3 -header -csv ~/nodered/data/pce92.db \
   'SELECT id,seq,received_at,water_mm FROM mesures WHERE node_id=60000 AND id>ID_AVANT ORDER BY id;' \
   > ~/preuves-pce92/R2/mesures.csv
-sqlite3 ~/.node-red/pce92.db 'PRAGMA quick_check;'
-journalctl -u pce92-moteur --since '-30 minutes' --no-pager > ~/preuves-pce92/R2/moteur.txt
+sqlite3 ~/nodered/data/pce92.db 'PRAGMA quick_check;'
+sudo docker ps > ~/preuves-pce92/R2/conteneurs-apres.txt
+sudo docker logs --since 30m moteur-alerte > ~/preuves-pce92/R2/moteur.txt 2>&1
+sudo docker logs --since 30m nodered > ~/preuves-pce92/R2/nodered.txt 2>&1
 timedatectl status > ~/preuves-pce92/R2/heure-apres.txt
 ```
 

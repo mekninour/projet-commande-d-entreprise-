@@ -4,7 +4,8 @@
 // Le test lit les deux fonctions du flux s2_reception.json (« 1. Décoder » et
 // « 2. Contrôler seq ») et les exécute comme Node-RED, sur des suites de trames :
 // pertes, doublon immédiat, doublon en retard, trames en retard, redémarrage du nœud.
-// Il lit aussi « 0. Lire ChirpStack » et vérifie qu'un uplink LoRaWAN donne la même mesure.
+// Il lit aussi « 0. Lire ChirpStack » et vérifie qu'un uplink LoRaWAN donne la même mesure,
+// et « Démarrage : recharger la mémoire seq » (redémarrage de Node-RED ou du Pi).
 
 const fs = require("fs");
 const path = require("path");
@@ -15,6 +16,7 @@ const code = nom => flux.find(n => n.type === "function" && n.name.startsWith(no
 const decoder = new Function("msg", "node", "flow", "global", code("1."));
 const controler = new Function("msg", "node", "flow", "global", code("2."));
 const lireChirpstack = new Function("msg", "node", "flow", "global", "Buffer", code("0."));
+const recharger = new Function("msg", "node", "flow", "global", code("Démarrage"));
 
 let reussis = 0, echecs = 0;
 function verifier(nom, condition, detail) {
@@ -27,15 +29,33 @@ function nouveauFlux() {
     const memoire = {};
     const flow = { get: k => memoire[k], set: (k, v) => { memoire[k] = v; } };
     const global = { get: k => (k === "codec" ? codec : undefined) };
-    const node = { status() {}, warn() {}, error() {} };
-    return function recevoir(seq, water_mm, minute) {
+    const node = { status() {}, warn() {}, error() {}, log() {} };
+    function recevoir(seq, water_mm, minute) {
         const octets = [0, 3, water_mm >> 8, water_mm & 255, 0xA0, seq >> 8, seq & 255, 0, 30, 0, 0, 0];
         const hex = octets.map(o => o.toString(16).padStart(2, "0")).join("").toUpperCase();
         const recu = new Date(Date.UTC(2026, 10, 19, 0, 0) + minute * 60000).toISOString();
         const [mesure] = decoder({ payload: { received_at: recu, payload_hex: hex, source: "test" } }, node, flow, global);
         const [acceptee, evenement] = controler(mesure, node, flow, global);
         return { mesure: acceptee ? acceptee.payload : null, evt: evenement ? evenement.payload : null };
-    };
+    }
+    // Simule le démarrage de Node-RED : la fonction de rechargement reçoit les lignes de la base.
+    recevoir.recharger = lignes => recharger({ payload: lignes }, node, flow, global);
+    recevoir.memoire = memoire;
+    return recevoir;
+}
+
+// Trame hexadécimale telle que S3 l'enregistre (payload_hex), pour construire la « base ».
+function hexTrame(noeud, seq, water_mm) {
+    return [0, noeud, water_mm >> 8, water_mm & 255, 0xA0, seq >> 8, seq & 255, 0, 30, 0, 0, 0]
+        .map(o => o.toString(16).padStart(2, "0")).join("").toUpperCase();
+}
+// Lignes de la base renvoyées par « Lire les dernières trames » : [seq, water_mm, lost_before].
+function lignesBase(noeud, trames) {
+    return trames.map(([seq, water, perdues], i) => ({
+        sorte: "mesure", id: i + 1, node_id: noeud, seq: seq, next_min: 30, lost_before: perdues || 0,
+        received_at: new Date(Date.UTC(2026, 10, 18, 0, 0) + i * 30 * 60000).toISOString(),
+        payload_hex: hexTrame(noeud, seq, water)
+    }));
 }
 
 // Envoie une suite [seq, water_mm] (une trame toutes les 30 min) et renvoie les sorties.
@@ -94,6 +114,73 @@ longue.push([5, 30]);
 r = suite(longue);
 verifier("seq 5 qui revient 75 trames plus tard : trop ancienne, traitée comme un redémarrage",
          r[80].mesure && r[80].evt.type === "retour_seq");
+
+console.log("Redémarrage de Node-RED ou du Pi (mémoire relue dans la base)");
+{
+    // Essai R5 : dernière trame enregistrée seq 22, coupure, première trame après la reprise seq 47.
+    let recevoir = nouveauFlux();
+    recevoir.recharger(lignesBase(3, [[20, 30], [21, 31], [22, 32]]));
+    let x = recevoir(47, 33, 0);
+    verifier("seq 22 en base puis seq 47 : 24 trames perdues signalées",
+             x.mesure && x.mesure.lost_before === 24 && x.evt && x.evt.type === "trames_perdues"
+             && x.evt.nombre === 24 && x.evt.seq_precedent === 22, JSON.stringify(x.evt));
+    verifier("puis la seq 48 est normale", (x = recevoir(48, 34, 30)) && x.mesure && !x.evt && x.mesure.lost_before === 0);
+
+    recevoir = nouveauFlux();
+    recevoir.recharger(lignesBase(3, [[20, 30], [21, 31], [22, 32]]));
+    x = recevoir(23, 33, 0);
+    verifier("seq 22 en base puis seq 23 : aucune perte", x.mesure && !x.evt && x.mesure.lost_before === 0);
+
+    recevoir = nouveauFlux();
+    recevoir.recharger(lignesBase(3, [[20, 30], [21, 31], [22, 32]]));
+    x = recevoir(22, 32, 0);
+    verifier("la seq 22 déjà en base revient : doublon écarté", !x.mesure && x.evt.type === "doublon" && !x.evt.en_retard);
+    x = recevoir(21, 31, 1);
+    verifier("la seq 21 déjà en base revient : doublon en retard", !x.mesure && x.evt.type === "doublon" && x.evt.en_retard);
+
+    recevoir = nouveauFlux();
+    recevoir.recharger(lignesBase(3, [[1, 30], [2, 31], [6, 35, 3], [7, 36]]));
+    x = recevoir(4, 33, 0);
+    verifier("pertes 3 à 5 relues dans la base : la seq 4 renvoyée est une trame en retard",
+             !x.mesure && x.evt.type === "trame_en_retard" && x.evt.seq === 4, JSON.stringify(x.evt));
+
+    recevoir = nouveauFlux();
+    const lignes = lignesBase(3, [[1, 30], [2, 31], [6, 35, 3], [7, 36]]);
+    lignes.push({ sorte: "retard", id: 9, node_id: 3, seq: 4, received_at: "2026-11-18T03:00:00.000Z",
+                  next_min: null, lost_before: 0, payload_hex: hexTrame(3, 4, 33) });
+    recevoir.recharger(lignes);
+    verifier("seq 4 reçue en retard avant l'arrêt : plus comptée comme perdue (3 et 5 le restent)",
+             JSON.stringify(recevoir.memoire.seq_3.perdus.slice().sort()) === "[3,5]", JSON.stringify(recevoir.memoire.seq_3.perdus));
+    x = recevoir(4, 33, 0);
+    verifier("puis la seq 4 revient encore : doublon en retard", !x.mesure && x.evt.type === "doublon" && x.evt.en_retard,
+             JSON.stringify(x.evt));
+
+    recevoir = nouveauFlux();
+    recevoir.recharger(lignesBase(3, [[20, 30], [21, 31], [22, 32]]));
+    x = recevoir(2, 50, 0);
+    verifier("le nœud a aussi redémarré (seq 2 après 22) : retour de seq, mesure gardée",
+             x.mesure && x.evt.type === "retour_seq" && x.evt.seq_precedent === 22);
+
+    recevoir = nouveauFlux();
+    recevoir(30, 40, 0);                                   // trame arrivée avant la lecture de la base
+    recevoir.recharger(lignesBase(3, [[20, 30], [21, 31], [22, 32]]));
+    verifier("un nœud déjà vu depuis le démarrage n'est pas écrasé", recevoir.memoire.seq_3.dernier === 30);
+
+    recevoir = nouveauFlux();
+    recevoir.recharger(lignesBase(3, Array.from({ length: 64 }, (_, i) => [100 + i, 30])));
+    verifier("64 trames en base : mémoire de 64 trames, dernier seq 163",
+             recevoir.memoire.seq_3.ordre.length === 64 && recevoir.memoire.seq_3.dernier === 163);
+
+    recevoir = nouveauFlux();
+    recevoir.recharger([]);
+    x = recevoir(47, 33, 0);
+    verifier("base vide : première trame acceptée sans contrôle (comme avant)", x.mesure && !x.evt && x.mesure.lost_before === 0);
+    recevoir = nouveauFlux();
+    recevoir.recharger(lignesBase(5, [[10, 30]]).concat(lignesBase(3, [[22, 32]])));
+    x = recevoir(25, 33, 0);
+    verifier("plusieurs nœuds : chacun garde son propre dernier seq",
+             x.mesure.lost_before === 2 && recevoir.memoire.seq_5.dernier === 10);
+}
 
 console.log("Uplinks ChirpStack (LoRaWAN privé)");
 {

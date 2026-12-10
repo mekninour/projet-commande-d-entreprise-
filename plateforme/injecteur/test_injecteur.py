@@ -12,7 +12,7 @@ import csv
 import sys
 from datetime import datetime, timezone
 
-from injecteur import RACINE_DEPOT, decoder_avec_codec, encoder_trame, planifier, volts_vers_5mv
+from injecteur import RACINE_DEPOT, bits_status, decoder_avec_codec, encoder_trame, planifier, volts_vers_5mv
 from scenarios import SCENARIOS, generer
 
 SEUIL = 300
@@ -35,7 +35,7 @@ with open(RACINE_DEPOT / "trame" / "exemples" / "exemples_trames.csv", encoding=
         water = int(ligne["water_mm"])
         octets = encoder_trame(
             int(ligne["node_id"]), None if water == 65535 else water, int(ligne["batt_raw"]),
-            int(ligne["seq"]), int(ligne["status"]) & 1 == 1, int(ligne["next_min"]),
+            int(ligne["seq"]), int(ligne["status"]) & 1 == 1, int(ligne["next_min"]), int(ligne["status"]) & ~1,
         )
         attendu = bytes.fromhex(ligne["hex"])
         verifier(ligne["nom"], octets == attendu, f"obtenu {octets.hex(' ')} au lieu de {ligne['hex']}")
@@ -52,7 +52,8 @@ for nom in sorted(SCENARIOS):
     envois = plan(nom)
     etapes = [env["etape"] for env in envois]
     alertes = [e["water_mm"] is not None and e["water_mm"] >= SEUIL for e in etapes]
-    trames = [encoder_trame(3, e["water_mm"], volts_vers_5mv(e["batt_v"]), env["seq"], a, 30)
+    trames = [encoder_trame(3, e["water_mm"], volts_vers_5mv(e["batt_v"]), env["seq"], a, 30,
+                            bits_status(e, env["type"] == "renvoi"))
               for env, e, a in zip(envois, etapes, alertes)]
     resultats = decoder_avec_codec(trames)
     ok = all(
@@ -64,6 +65,9 @@ for nom in sorted(SCENARIOS):
         and r["data"]["seq"] == env["seq"]
         and r["data"]["alert"] == a
         and r["data"]["next_min"] == 30
+        and r["data"]["mesure_invalide"] == (e["water_mm"] is None)
+        and r["data"]["batterie_faible"] == (e["batt_v"] is not None and e["batt_v"] < 3.20)
+        and r["data"]["rattrapage"] == (env["type"] == "renvoi")
         for env, e, a, r in zip(envois, etapes, alertes, resultats)
     )
     verifier(f"{nom} ({len(envois)} envois)", ok)

@@ -1,4 +1,4 @@
-"""PCE 92 – S5 – Scénarios de test de l'injecteur (contrat v1.2, V1).
+"""PCE 92 – S5 – Scénarios de test de l'injecteur (contrat v1.3).
 
 Chaque scénario renvoie une liste d'« étapes ». Une étape = une trame que le
 capteur émet, décrite par un dictionnaire :

@@ -1,0 +1,16 @@
+parametre,unite,valeur_L1,valeur_mesuree,methode,remarque
+i_sommeil,mA,0.024,,multimetre calibre uA (etat 5 du programme LoPy4),
+i_eveil,mA,90,,multimetre calibre mA (etat 1 du programme LoPy4),LoPy4 eveille radio au repos (TX_ONLY)
+i_reception,mA,90,,multimetre calibre mA (etat 2 du programme LoPy4),radio en reception continue
+i_emission,mA,230,,multimetre calibre mA (etat 3 du programme LoPy4 : 3 trames SF12 a la suite),a 14 dBm (limite EU) ; le L1 supposait 22 dBm
+i_capteur,mA,8,,multimetre sur l'alimentation du capteur seul,si le capteur JSN-SR04T est disponible
+duree_mesure,s,0.5,,journal de l'emulateur ou INA219,reveil + mesure
+duree_avant_emission,s,0.2,,journal de l'emulateur ou INA219,preparation avant emission
+duree_attente_rx1,s,2.0,,journal de l'emulateur ou INA219,entre la fin de l'emission et la fenetre RX2
+duree_ecoute_rx,s,0.262,,journal de l'emulateur ou INA219,ecoute des fenetres de reception
+charge_mesure,mA.s,49.0,,profil.py (INA219) avec le programme de l'emulateur,si mesure : remplace duree_mesure x courants
+charge_trame_sf7,mA.s,235.8,,profil.py (INA219) avec le programme de l'emulateur,si mesure : remplace le calcul de la trame SF7
+charge_trame_sf10,mA.s,316.3,,profil.py (INA219) avec le programme de l'emulateur,idem SF10
+charge_trame_sf12,mA.s,562.6,,profil.py (INA219) avec le programme de l'emulateur,idem SF12
+batterie_utilisable,mAh,4800,,non mesure,LiFePO4 6 Ah moins 20 % de marge
+autodecharge,mAh/jour,6.58,,non mesure,20 % en 6 mois

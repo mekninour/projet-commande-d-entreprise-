@@ -11,7 +11,7 @@ mesures/
 ├── protocole.md    # métriques, scénarios, SF, durée
 ├── campagnes/      # données brutes (une campagne = un dossier daté, jamais modifié après coup)
 ├── analyse/        # scripts, graphes, tableau comparatif
-└── consommation/   # mesures de courant
+└── consommation/   # mesures de courant (M5) : voir consommation/README.md
 ```
 
 Règle : les données brutes ne sont **jamais retouchées** ; toute correction se fait dans les scripts d'analyse.

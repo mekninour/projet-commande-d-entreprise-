@@ -12,7 +12,7 @@
 
 ```
 pce92/uplink ─────────────────────────┐
- (trame brute, point à point)         ▼
+ (trame hexadécimale : injecteur)     ▼
 application/+/device/+/event/up ──► 0. Lire ChirpStack ──► 1. Décoder (codec S1) ──► 2. Contrôler seq ──► pce92/mesures/<node_id>
  (uplink ChirpStack, LoRaWAN privé)                              │ rejet                   │ doublon, pertes
                         └─────────────┬───────────┘
@@ -21,7 +21,7 @@ application/+/device/+/event/up ──► 0. Lire ChirpStack ──► 1. Décod
 ```
 
 **Entrées** : deux topics, traités de la même façon à partir de l'étape 1.
-- `pce92/uplink`, publié par un récepteur LoRa point à point (ou par l'injecteur S5) :
+- `pce92/uplink`, publié par l'injecteur S5 (format simple, pour les tests) :
   `{ "received_at", "payload_hex", "rssi", "snr", "source" }`.
 - `application/+/device/+/event/up`, publié par **ChirpStack** (LoRaWAN privé, validé par le client).
 
@@ -55,12 +55,19 @@ Une trame illisible (pas de `payload_hex`, mauvaise longueur, `node_id` = 0) est
 - **0** : c'est un **doublon**. La mesure est écartée, et un événement `doublon` est publié ;
 - **plus de 32768** : la trame est **plus ancienne** que la dernière reçue. Trois cas :
   - ce seq a déjà été reçu, avec la même trame : **doublon arrivé en retard**. La mesure est écartée, et un événement `doublon` est publié avec `en_retard: true` ;
-  - ce seq avait été compté comme perdu : **trame reçue en retard** (le capteur renvoie ses mesures après une coupure radio). Elle n'est **pas** publiée sur `pce92/mesures` : le contrat v1.2 ne donne pas l'heure de mesure, et une ancienne mesure ne doit pas déclencher une alerte nouvelle (L1, annexe A). Elle est publiée dans un événement `trame_en_retard`, avec sa mesure et une **heure de mesure estimée** (dernière trame reçue − retard × `next_min`). Elle est donc gardée dans le journal des événements, et elle ne compte plus comme perdue ;
+  - ce seq avait été compté comme perdu : **trame reçue en retard** (le capteur renvoie ses mesures après une coupure radio). Elle n'est **pas** publiée sur `pce92/mesures` : la trame ne donne pas l'heure de mesure (options A et B du contrat v1.3 non activées), et une ancienne mesure ne doit pas déclencher une alerte nouvelle (L1, annexe A). Elle est publiée dans un événement `trame_en_retard`, avec sa mesure et une **heure de mesure estimée** (dernière trame reçue − retard × `next_min`). Elle est donc gardée dans le journal des événements, et elle ne compte plus comme perdue ;
   - sinon : **retour en arrière du compteur** (redémarrage du nœud, choix B1 hors contrat). La mesure est gardée, un événement `retour_seq` est publié, et la mémoire du nœud repart de cette trame.
+
+**Bit rattrapage (contrat v1.3, `0x20`).** Le nœud le lève sur une trame qu'il réémet depuis son tampon après une coupure radio (R3) :
+- la trame réémise est comparée à l'originale **sans ce bit** : si elle a déjà été reçue, c'est un doublon en retard ;
+- une trame plus ancienne que la dernière reçue, avec ce bit, est toujours une **trame reçue en retard** (jamais un redémarrage du nœud) ;
+- une trame qui **suit** la dernière reçue mais porte ce bit (le nœud vide son tampon) : le compteur est suivi normalement, les pertes sont signalées, mais la mesure part dans un événement `trame_en_retard` (`mesure_estimee_a` = `null` : heure inconnue tant que l'option A n'est pas activée), pas comme mesure actuelle.
+
+Chaque mesure publiée porte aussi les bits du status : `status`, `seuil_capteur_actif`, `defaut_capteur`, `mode_eco`, `batterie_faible`, `rattrapage`.
 
 Node-RED garde en mémoire, pour chaque nœud, le dernier seq, les **64 dernières trames reçues** et les seq perdus récents. Une trame plus ancienne que ces 64 trames est traitée comme un redémarrage.
 
-**Au démarrage de Node-RED (ou du Pi)**, cette mémoire est relue dans la base de S3 (`Démarrage : recharger la mémoire seq`) : les 64 dernières mesures de chaque nœud, prises dans l'ordre d'enregistrement (l'horloge du Pi peut être fausse au redémarrage), leurs `lost_before`, et les trames reçues en retard. Les trames perdues pendant l'arrêt sont donc signalées sur la première trame qui suit (`lost_before`, événement `trames_perdues`). Ce défaut a été vu pendant l'essai R5 ; la correction est vérifiée dans `passerelle/resilience/essai_R5_coupure_courant/correction_seq/`.
+**Au démarrage de Node-RED (ou du Pi)**, 4 s après le lancement (le temps que S3 crée ses tables sur une base neuve), cette mémoire est relue dans la base de S3 (`Démarrage : recharger la mémoire seq`) : les 64 dernières mesures de chaque nœud, prises dans l'ordre d'enregistrement (l'horloge du Pi peut être fausse au redémarrage), leurs `lost_before`, et les trames reçues en retard. Les trames perdues pendant l'arrêt sont donc signalées sur la première trame qui suit (`lost_before`, événement `trames_perdues`). Ce défaut a été vu pendant l'essai R5 ; la correction est vérifiée dans `passerelle/resilience/essai_R5_coupure_courant/correction_seq/`.
 - Il faut le flux S3 (nœud de configuration de la base `/data/pce92.db`). Sans base, ou avant la création des tables, la lecture échoue sans conséquence et la mémoire part de zéro, comme avant.
 - Un nœud absent de la base (jamais reçu) n'a pas de mémoire : sa première trame n'est pas contrôlée.
 - La lecture a lieu 0,1 s après le démarrage. Une trame qui arriverait avant (très improbable) n'est pas contrôlée, et la mémoire de ce nœud n'est pas remplacée.

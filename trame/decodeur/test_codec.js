@@ -1,4 +1,4 @@
-// PCE 92 – S1 – Tests du décodeur (contrat v1.2). Lancer depuis la racine du dépôt :
+// PCE 92 – S1 – Tests du décodeur (contrat v1.3). Lancer depuis la racine du dépôt :
 //   node trame/decodeur/test_codec.js
 // Aucun paquet à installer. Code de sortie 0 = tout est bon.
 const assert = require("assert");
@@ -54,10 +54,41 @@ test("valeurs spéciales : water 0xFFFF invalide, batterie 0xFF et next_min 0xFF
 test("status 0x00 -> pas d'alerte", () => {
   assert.strictEqual(decode("0003002DA0009E001E000000").data.alert, false);
 });
-test("status 0x80 (ancienne convention MSB) -> pas d'alerte + avertissement", () => {
+test("status 0x80 (bit réservé en v1.3) -> pas d'alerte + avertissement", () => {
   const res = decode("0003002DA0009E801E000000");
   assert.strictEqual(res.data.alert, false);
-  assert.ok(res.warnings.some((w) => w.includes("bits 1 à 7")));
+  assert.ok(res.warnings.some((w) => w.includes("bits 6-7")));
+});
+
+// --- 2 bis. Bits de status du contrat v1.3 -------------------------------------
+console.log("Bits de status (contrat v1.3)");
+const DRAPEAUX = ["seuil_capteur_actif", "defaut_capteur", "mode_eco", "batterie_faible", "mesure_invalide", "rattrapage"];
+const drapeaux = (d) => DRAPEAUX.filter((k) => d[k]);
+test("chaque bit 0 à 5 se lit seul, par masque", () => {
+  [0x01, 0x02, 0x04, 0x08, 0x20].forEach((m, i) => {
+    const hex = "0003002DA0009E" + m.toString(16).padStart(2, "0") + "1E000000";
+    const res = decode(hex);
+    assert.deepStrictEqual(res.warnings, [], hex);
+    assert.deepStrictEqual(drapeaux(res.data), [DRAPEAUX[[0, 1, 2, 3, 5][i]]], hex);
+  });
+});
+test("bits cumulés : 0x2D -> seuil capteur, mode éco, batterie faible, rattrapage", () => {
+  const d = decode("0003002DA0009E2D1E000000").data;
+  assert.deepStrictEqual(drapeaux(d), ["seuil_capteur_actif", "mode_eco", "batterie_faible", "rattrapage"]);
+  assert.strictEqual(d.alert, true);
+});
+test("mesure invalide : 0xFFFF + bit 4 -> cohérent, sans avertissement", () => {
+  const res = decode("0003FFFFA0009E101E000000");
+  assert.deepStrictEqual(res.warnings, []);
+  assert.deepStrictEqual([res.data.water_valid, res.data.mesure_invalide], [false, true]);
+});
+test("bit 4 levé avec un niveau valide -> avertissement", () => {
+  assert.ok(decode("0003002DA0009E101E000000").warnings.some((w) => w.includes("mesure_invalide")));
+});
+test("0xFFFF sans bit 4 (encodeur v1.2) -> accepté sans avertissement", () => {
+  const res = decode("0003FFFFA0009E001E000000");
+  assert.deepStrictEqual(res.warnings, []);
+  assert.strictEqual(res.data.water_valid, false);
 });
 test("octets réservés 9-11 non nuls -> ignorés", () => {
   const res = decode("0003002DA0009E001EABCDEF");

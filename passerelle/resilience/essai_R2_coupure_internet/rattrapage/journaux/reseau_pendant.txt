@@ -1,0 +1,6 @@
+=== pendant : 2026-12-09T22:30:03Z
+aucune route par défaut
+ping: connect: Network is unreachable
+HTTP 000
+-A OUTPUT -o lo -p tcp -m tcp --dport 18830 -j DROP
+file relais : total 67 en attente 57

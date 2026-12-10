@@ -1,0 +1,8 @@
+retour : 2026-12-09T22:30:15Z
+Error: Connection activation failed: The Wi-Fi network could not be found
+Hint: use 'journalctl -xe NM_CONNECTION=3ac8bd32-20ee-432a-91f3-a173caf54a89 + NM_DEVICE=wlan0' to get more details.
+nmcli rc=4
+déblocage du serveur de test : 2026-12-09T22:30:40Z
+retour d Internet : 2026-12-09T22:32:52Z
+Connection successfully activated (D-Bus active path: /org/freedesktop/NetworkManager/ActiveConnection/16)
+nmcli rc=0

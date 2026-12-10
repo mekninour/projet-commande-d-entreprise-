@@ -2,7 +2,7 @@
 
 **Binôme :** B1 – Nour Mekni
 
-Code JavaScript qui transforme les 12 octets de la trame en valeurs lisibles, conformément au **contrat d'interface v1.3** (`docs/contrat_interface.md`). La même fonction `decodeUplink({ bytes })` sert dans Node-RED (nœud *function*) et, si la chaîne utilise un jour LoRaWAN, dans ChirpStack.
+Code JavaScript qui transforme les 12 octets de la trame en valeurs lisibles, conformément au **contrat d'interface v1.3** (`docs/contrat_interface.md`). La même fonction `decodeUplink({ bytes })` sert dans Node-RED (réception S2, qui décode le champ `data` des uplinks ChirpStack) et peut aussi être installée dans ChirpStack (profil de l'appareil → *Codec*), pour lire les mesures décodées dans son onglet *Events*. Ce n'est pas obligatoire.
 
 | Fichier | Rôle |
 |---|---|
@@ -45,4 +45,4 @@ Une trame qui n'a pas 12 octets ou dont le `node_id` vaut 0 renvoie une erreur (
 
 Ce qui n'est **pas** fait ici, mais à la réception (S2) : l'horodatage (règle 4), et la détection des doublons et des pertes à partir de `seq` (règle 5).
 
-Les trames v1.2 restent décodées à l'identique : l'uplink v1.3 ne change que le sens des bits de `status`. S2 ne transmet pour l'instant que `alert` ; les autres bits restent lisibles dans `payload_hex`, enregistré par S3.
+Les trames v1.2 restent décodées à l'identique : l'uplink v1.3 ne change que le sens des bits de `status`. S2 transmet tous les bits dans chaque mesure (`pce92/mesures/<n°>`) : la vue technique les affiche (colonnes « Seuil capteur » et « État du nœud »), et le bit `rattrapage` sert à reconnaître les trames réémises (voir `plateforme/flows/README.md`). Ils restent aussi lisibles dans `payload_hex`, enregistré par S3.

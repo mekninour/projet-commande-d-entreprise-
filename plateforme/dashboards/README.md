@@ -8,7 +8,7 @@ Les deux vues, faites avec **Node-RED Dashboard 2.0** (`@flowfuse/node-red-dashb
 |---|---|---|---|
 | **AL5 – Vue simple** | `/dashboard/simple` | la mairie, sur téléphone | une carte par capteur, **triées du plus urgent au moins urgent** : l'**état** en couleur (NORMAL en vert, ALERTE en rouge, DONNÉES INDISPONIBLES en gris), la hauteur courante en cm, la tendance, le seuil d'alerte, la cause de l'alerte (seuil dépassé ou montée rapide) ou le temps avant dépassement s'il est proche (moins de 2 h), l'action à mener, l'heure de la dernière trame |
 | **Historique** | `/dashboard/historique` | l'équipe, la mairie | on choisit un capteur et une période (24 h, 48 h, 7 jours, 30 jours) : la courbe du niveau avec le seuil actuel, un résumé (mesures reçues, trames perdues, taux de réception, mesures invalides, niveau maximal, mesures au-dessus du seuil), les événements de la période, et un lien d'export CSV |
-| **AL6 – Vue technique** | `/dashboard/technique` | l'équipe, l'expert | **une tuile par capteur, triées du plus urgent au moins urgent** (alerte, données indisponibles, dépassement proche, normal), avec l'état, le niveau, la tendance, une mini-courbe avec le seuil (même axe de temps pour toutes les tuiles), les trames perdues et l'âge de la dernière trame ; en dessous, **les grandes courbes du capteur choisi** (niveau avec seuil, batterie) ; l'état de chaque capteur (état et d'où il vient, dernière trame, prochaine attendue, niveau, seuil, tendance et vitesse en mm/h, temps avant dépassement, bit d'alerte, batterie, signal, seq, trames perdues, taux de réception) ; l'état du récepteur ; les compteurs de trames perdues, doublons, rejets, retours de seq et trames reçues en retard ; les 10 derniers événements |
+| **AL6 – Vue technique** | `/dashboard/technique` | l'équipe, l'expert | **une tuile par capteur, triées du plus urgent au moins urgent** (alerte, données indisponibles, dépassement proche, normal), avec l'état, le niveau, la tendance, une mini-courbe avec le seuil (même axe de temps pour toutes les tuiles), les trames perdues et l'âge de la dernière trame ; en dessous, **les grandes courbes du capteur choisi** (niveau avec seuil, batterie) ; l'état de chaque capteur (état et d'où il vient, dernière trame, prochaine attendue, niveau, seuil, tendance et vitesse en mm/h, temps avant dépassement, seuil capteur atteint (bit 0 du status), état du nœud (défaut capteur, batterie faible, mode éco : bits du status v1.3), batterie, signal, seq, trames perdues, taux de réception) ; l'état du récepteur ; les compteurs de trames perdues, doublons, rejets, retours de seq et trames reçues en retard ; les 10 derniers événements |
 
 ## Règles des courbes et des dates
 
@@ -44,7 +44,9 @@ Elle relit la base de S3 **à la demande**, sans toucher à la vue en direct. El
 ## D'où vient l'état
 
 1. **Le moteur d'alerte de B2 décide.** À chaque mesure valide, il lit le seuil du capteur dans `plateforme/config/seuils.csv` et publie sur `pce92/alertes/<node_id>` un objet `{ node_id, site, etat, cause, hauteur_mm, seuil_mm, tendance, vitesse_mm_h, temps_avant_depassement_min, received_at }`. Les vues affichent cet état tel quel : le moteur gère la montée rapide et la marge de retour (l'alerte ne s'arrête pas dès que le niveau repasse juste sous le seuil, pour ne pas clignoter). Le nom du site vient aussi de `seuils.csv`.
-2. **Calcul de secours** : tant que le moteur n'a rien publié pour un capteur (moteur arrêté), les vues comparent la hauteur à un seuil de secours de 300 mm, et passent en ALERTE si le nœud a levé son bit d'alerte (règle 3 du contrat v1.2). La vue technique l'indique (« calcul de secours (moteur absent) »).
+2. **Calcul de secours** : tant que le moteur n'a rien publié pour un capteur (moteur arrêté), les vues comparent la hauteur à un seuil de secours de 300 mm. Le bit 0 du status n'est pas pris en compte : en v1.3, il signale le seuil capteur (cadence accélérée), pas une alerte de crue. La vue technique l'indique (« calcul de secours (moteur absent) »).
+**Niveau de la vue simple** : c'est le niveau que le moteur a jugé. Entre l'arrivée d'une mesure et la réponse du moteur (une fraction de seconde), l'état affiché est encore celui de la mesure précédente : la carte garde donc aussi le niveau précédent, pour ne jamais montrer un niveau au-dessus du seuil avec « NORMAL ». La vue technique montre toujours la dernière mesure reçue.
+
 3. **Sans mesure exploitable** (aucune nouvelle trame depuis 2 × `next_min` + 5 min, ou mesure invalide 0xFFFF), on affiche **DONNÉES INDISPONIBLES** en gris : on ne peut pas juger, donc **jamais de NORMAL**. La carte indique le dernier niveau connu et l'heure de cette mesure. Les vues font ce contrôle elles-mêmes, et affichent aussi DONNÉES INDISPONIBLES quand le moteur publie `etat: "muet"` (voir `plateforme/config/PARAMETRES.md`, section Capteur muet) : l'écran reste juste même si le moteur est arrêté.
 
 **Modifier un seuil sans toucher au code** : changer la valeur dans `plateforme/config/seuils.csv` et enregistrer. Le moteur relit le fichier à chaque mesure : la mesure suivante utilise le nouveau seuil, et la ligne de seuil de la courbe change de niveau à cet instant.
@@ -55,10 +57,10 @@ En tête du nœud *Préparer l'affichage* :
 
 | Réglage | Valeur | Origine |
 |---|---|---|
-| Seuil de secours | 300 mm | repère de danger du contrat v1.2 ; utilisé seulement si le moteur est arrêté |
+| Seuil de secours | 300 mm | repère de danger (Géorisques) ; utilisé seulement si le moteur est arrêté |
 | Annonce du dépassement (vue simple) | si prévu dans moins de 2 h | au-delà, le chiffre n'a pas de sens pour la mairie |
 | Actions par état | NORMAL : aucune action ; ALERTE : prévenir les zones à risque et se préparer à évacuer | à faire valider par le client |
-| Batterie faible | sous 3,20 V | contrat v1.2 (périmètre V2) |
+| Batterie faible | bit `batterie_faible` levé par le nœud, ou tension sous 3,20 V | contrat v1.3 |
 
 ## Limites
 

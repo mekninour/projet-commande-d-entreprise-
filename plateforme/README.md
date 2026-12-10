@@ -2,7 +2,7 @@
 
 **Binôme :** B1 Passerelle & plateforme
 
-La plateforme reçoit les trames des capteurs (contrat d'interface v1.2), les décode, les contrôle, les enregistre, calcule l'état d'alerte de chaque site et l'affiche.
+La plateforme reçoit les trames des capteurs (contrat d'interface v1.3), les décode, les contrôle, les enregistre, calcule l'état d'alerte de chaque site et l'affiche.
 
 **Installer sur le Raspberry Pi : [`INSTALLATION.md`](INSTALLATION.md)** (un script fait l'essentiel).
 

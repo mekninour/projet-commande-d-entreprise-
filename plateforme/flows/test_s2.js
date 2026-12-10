@@ -30,13 +30,15 @@ function nouveauFlux() {
     const flow = { get: k => memoire[k], set: (k, v) => { memoire[k] = v; } };
     const global = { get: k => (k === "codec" ? codec : undefined) };
     const node = { status() {}, warn() {}, error() {}, log() {} };
-    function recevoir(seq, water_mm, minute) {
-        const octets = [0, 3, water_mm >> 8, water_mm & 255, 0xA0, seq >> 8, seq & 255, 0, 30, 0, 0, 0];
+    function recevoir(seq, water_mm, minute, status = 0) {
+        const octets = [0, 3, water_mm >> 8, water_mm & 255, 0xA0, seq >> 8, seq & 255, status, 30, 0, 0, 0];
         const hex = octets.map(o => o.toString(16).padStart(2, "0")).join("").toUpperCase();
         const recu = new Date(Date.UTC(2026, 10, 19, 0, 0) + minute * 60000).toISOString();
         const [mesure] = decoder({ payload: { received_at: recu, payload_hex: hex, source: "test" } }, node, flow, global);
         const [acceptee, evenement] = controler(mesure, node, flow, global);
-        return { mesure: acceptee ? acceptee.payload : null, evt: evenement ? evenement.payload : null };
+        // Sortie 2 : un événement, ou plusieurs (tableau) ; evt = le dernier, evts = tous.
+        const evts = evenement ? (Array.isArray(evenement) ? evenement : [evenement]).map(e => e.payload) : [];
+        return { mesure: acceptee ? acceptee.payload : null, evt: evts.length ? evts[evts.length - 1] : null, evts: evts };
     }
     // Simule le démarrage de Node-RED : la fonction de rechargement reçoit les lignes de la base.
     recevoir.recharger = lignes => recharger({ payload: lignes }, node, flow, global);
@@ -180,6 +182,47 @@ console.log("Redémarrage de Node-RED ou du Pi (mémoire relue dans la base)");
     x = recevoir(25, 33, 0);
     verifier("plusieurs nœuds : chacun garde son propre dernier seq",
              x.mesure.lost_before === 2 && recevoir.memoire.seq_5.dernier === 10);
+}
+
+console.log("Contrat v1.3 : bits du status et rattrapage");
+{
+    const recevoir = nouveauFlux();
+    let x = recevoir(1, 30, 0, 0x08 | 0x01);
+    verifier("bits du status transmis dans la mesure (batterie faible, seuil capteur)",
+             x.mesure.batterie_faible === true && x.mesure.seuil_capteur_actif === true && x.mesure.defaut_capteur === false
+             && x.mesure.status === 0x09);
+    recevoir(2, 31, 30); recevoir(3, 32, 60);
+    x = recevoir(2, 31, 70, 0x20);
+    verifier("seq 2 réémise avec le bit rattrapage : reconnue comme doublon en retard",
+             !x.mesure && x.evt.type === "doublon" && x.evt.en_retard === true);
+    recevoir(6, 35, 90);                       // seq 4 et 5 perdues
+    x = recevoir(4, 33, 95, 0x20);
+    verifier("seq 4 perdue puis réémise avec le bit rattrapage : trame reçue en retard",
+             !x.mesure && x.evt.type === "trame_en_retard" && x.evt.rattrapage === true);
+}
+{
+    const recevoir = nouveauFlux();
+    recevoir(10, 30, 0); recevoir(11, 31, 30);
+    // Le nœud a gardé la seq 12 pendant une coupure radio, puis l'envoie avec le bit rattrapage.
+    let x = recevoir(12, 32, 200, 0x20);
+    verifier("seq 12 qui suit, avec le bit rattrapage : pas publiée comme mesure actuelle",
+             !x.mesure && x.evt.type === "trame_en_retard" && x.evt.mesure_estimee_a === null);
+    x = recevoir(14, 34, 210, 0x20);
+    verifier("seq 14 avec rattrapage : la perte de la seq 13 est signalée, puis la trame en retard",
+             !x.mesure && x.evts.length === 2 && x.evts[0].type === "trames_perdues" && x.evts[0].nombre === 1
+             && x.evts[1].type === "trame_en_retard");
+    x = recevoir(15, 35, 220);
+    verifier("seq 15 sans rattrapage : mesure actuelle normale", x.mesure && !x.evt && x.mesure.lost_before === 0);
+    x = recevoir(13, 33, 225, 0x20);
+    verifier("seq 13 enfin reçue (rattrapage) : trame en retard, retirée des pertes",
+             !x.mesure && x.evt.type === "trame_en_retard" && x.evt.retard_trames === 2);
+}
+{
+    const recevoir = nouveauFlux();
+    recevoir(1, 30, 0); recevoir(2, 31, 30); recevoir(3, 32, 60);
+    const x = recevoir(1, 50, 90);
+    verifier("sans bit rattrapage, seq ancienne et autre mesure : toujours un redémarrage du nœud",
+             x.mesure && x.evt.type === "retour_seq");
 }
 
 console.log("Uplinks ChirpStack (LoRaWAN privé)");

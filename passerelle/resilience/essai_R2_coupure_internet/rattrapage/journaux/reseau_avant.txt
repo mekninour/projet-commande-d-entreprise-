@@ -1,0 +1,7 @@
+=== avant : 2026-12-09T22:16:14Z
+default via 10.60.247.122 dev wlan0 proto dhcp src 10.60.247.99 metric 600 
+2 packets transmitted, 2 received, 0% packet loss, time 1000ms
+rtt min/avg/max/mdev = 178.291/188.558/198.825/10.267 ms
+HTTP 200
+port 18830 non bloqué
+file relais : total 10 en attente 0

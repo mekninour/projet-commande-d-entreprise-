@@ -1,0 +1,61 @@
+services:
+  chirpstack:
+    image: chirpstack/chirpstack:4
+    command: -c /etc/chirpstack
+    restart: unless-stopped
+    volumes:
+      - ./configuration/chirpstack:/etc/chirpstack:ro
+    environment:
+      MQTT_BROKER_HOST: mosquitto
+      REDIS_HOST: redis
+      POSTGRESQL_HOST: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Lancer initialiser.sh}
+      CHIRPSTACK_API_SECRET: ${CHIRPSTACK_API_SECRET:?Lancer initialiser.sh}
+    ports:
+      - "8080:8080"
+    depends_on:
+      - postgres
+      - redis
+      - mosquitto
+
+  chirpstack-gateway-bridge:
+    image: chirpstack/chirpstack-gateway-bridge:4
+    restart: unless-stopped
+    ports:
+      - "1700:1700/udp"
+    volumes:
+      - ./configuration/chirpstack-gateway-bridge:/etc/chirpstack-gateway-bridge:ro
+    depends_on:
+      - mosquitto
+
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: chirpstack
+      POSTGRES_DB: chirpstack
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Lancer initialiser.sh}
+    volumes:
+      - postgresqldata:/var/lib/postgresql/data
+      - ./configuration/postgresql/initdb:/docker-entrypoint-initdb.d:ro
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: redis-server --save 300 1 --save 60 100 --appendonly no
+    volumes:
+      - redisdata:/data
+
+  mosquitto:
+    image: eclipse-mosquitto:2
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:1883:1883"
+    volumes:
+      - ./configuration/mosquitto:/mosquitto/config:ro
+      - mosquittodata:/mosquitto/data
+
+volumes:
+  postgresqldata:
+  redisdata:
+  mosquittodata:

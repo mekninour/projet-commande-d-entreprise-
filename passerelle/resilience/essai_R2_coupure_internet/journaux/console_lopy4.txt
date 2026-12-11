@@ -1,0 +1,21 @@
+21:25:29 exec(open('/flash/main_r2.py').read())
+21:25:35 join en cours...
+21:25:40 join en cours...
+21:25:40 type;passage;fichier;mode;reglage;node_id;t_s;hauteur_mm;alerte;seq;ms_depuis_debut
+21:25:40 debut;0;/flash/extrait_08.csv;s4v1;s4-regle;75;;;;;0
+21:25:42 trame;0;/flash/extrait_08.csv;s4v1;s4-regle;75;0;271;0;1;1346
+21:27:43 trame;0;/flash/extrait_08.csv;s4v1;s4-regle;75;4500;384;0;2;123003
+21:28:47 trame;0;/flash/extrait_08.csv;s4v1;s4-regle;75;6900;488;0;3;187003
+21:31:59 trame;0;/flash/extrait_08.csv;s4v1;s4-regle;75;14100;476;0;4;379003
+21:35:11 trame;0;/flash/extrait_08.csv;s4v1;s4-regle;75;21300;431;0;5;571003
+21:35:19 trame;0;/flash/extrait_08.csv;s4v1;s4-regle;75;21600;738;0;6;579003
+21:35:35 trame;0;/flash/extrait_08.csv;s4v1;s4-regle;75;22200;786;1;7;595002
+21:35:59 trame;0;/flash/extrait_08.csv;s4v1;s4-regle;75;23100;905;1;8;619004
+21:36:47 trame;0;/flash/extrait_08.csv;s4v1;s4-regle;75;24900;935;1;9;667003
+21:37:35 trame;0;/flash/extrait_08.csv;s4v1;s4-regle;75;26700;964;1;10;715003
+21:38:23 trame;0;/flash/extrait_08.csv;s4v1;s4-regle;75;28500;982;1;11;763004
+21:38:24 fin;0;/flash/extrait_08.csv;s4v1;s4-regle;75;22200;0;11;97;763224
+21:38:54 termine;;;;;;;;;;
+21:38:54 >>>
+21:38:54 >>>
+21:38:54 >>> (fin du programme)

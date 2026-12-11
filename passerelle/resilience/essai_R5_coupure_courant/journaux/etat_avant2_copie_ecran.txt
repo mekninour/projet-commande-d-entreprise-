@@ -1,0 +1,9 @@
+# Relevé pris à 21:05:05 UTC, 20 s avant la coupure. Le fichier écrit sur le Pi
+# (etat_avant2.txt, mesures_avant2.csv) était VIDE après le redémarrage : ces
+# écritures n'avaient pas encore atteint la carte SD. Copie de la sortie écran.
+== avant2  2026-12-09T21:05:05Z  (heure locale 22:05:05)
+pce92.db quick_check: ok
+mesures 363
+evenements 21
+mesures node 76: (20, 1, 20)
+derniere mesure: (363, 76, 20, '2026-12-09T21:04:58.746Z')

@@ -1,0 +1,52 @@
+demarrage;seuil_mm=800;enregistre=None
+trame;seq=1;h=271;seuil=800;bit0=0
+trame;seq=2;h=269;seuil=800;bit0=0
+trame;seq=3;h=268;seuil=800;bit0=0
+trame;seq=4;h=266;seuil=800;bit0=0
+trame;seq=5;h=267;seuil=800;bit0=0
+trame;seq=6;h=266;seuil=800;bit0=0
+trame;seq=7;h=268;seuil=800;bit0=0
+trame;seq=8;h=274;seuil=800;bit0=0
+trame;seq=9;h=281;seuil=800;bit0=0
+trame;seq=10;h=286;seuil=800;bit0=0
+descendant;port=10;01012c01;seuil;300;immediat
+trame;seq=11;h=296;seuil=300;bit0=0
+trame;seq=12;h=305;seuil=300;bit0=1
+trame;seq=13;h=315;seuil=300;bit0=1
+trame;seq=14;h=337;seuil=300;bit0=1
+trame;seq=15;h=366;seuil=300;bit0=1
+trame;seq=16;h=384;seuil=300;bit0=1
+trame;seq=17;h=388;seuil=300;bit0=1
+trame;seq=18;h=382;seuil=300;bit0=1
+trame;seq=19;h=390;seuil=300;bit0=1
+trame;seq=20;h=410;seuil=300;bit0=1
+descendant;port=10;01012c;rejet;taille 3, pas 4
+trame;seq=21;h=426;seuil=300;bit0=1
+trame;seq=22;h=440;seuil=300;bit0=1
+trame;seq=23;h=468;seuil=300;bit0=1
+trame;seq=24;h=488;seuil=300;bit0=1
+trame;seq=25;h=497;seuil=300;bit0=1
+trame;seq=26;h=511;seuil=300;bit0=1
+trame;seq=27;h=515;seuil=300;bit0=1
+trame;seq=28;h=521;seuil=300;bit0=1
+trame;seq=29;h=516;seuil=300;bit0=1
+trame;seq=30;h=513;seuil=300;bit0=1
+descendant;port=10;01ffff01;seuil;desactive;immediat
+trame;seq=31;h=507;seuil=None;bit0=0
+trame;seq=32;h=500;seuil=None;bit0=0
+trame;seq=33;h=501;seuil=None;bit0=0
+trame;seq=34;h=504;seuil=None;bit0=0
+trame;seq=35;h=499;seuil=None;bit0=0
+trame;seq=36;h=492;seuil=None;bit0=0
+trame;seq=37;h=487;seuil=None;bit0=0
+trame;seq=38;h=479;seuil=None;bit0=0
+trame;seq=39;h=487;seuil=None;bit0=0
+trame;seq=40;h=493;seuil=None;bit0=0
+  OK     trames de 12 octets, node_id 60
+  OK     seq continu 1..41
+  OK     avant : seuil défaut 800, bit 0 = (h >= 800)
+  OK     après 300 mm : bit 0 = (h >= 300)
+  OK     au moins une trame passe à bit 0 = 1 grâce au nouveau seuil
+  OK     après désactivation : bit 0 toujours à 0
+  OK     seuil désactivé enregistré
+1 rejet(s) dans le journal

@@ -13,7 +13,20 @@ du contrat v1.3 : la plateforme la prend pour la mesure actuelle. **Corrigé le 
 d'essai ci-dessous lèvent ce bit sur chaque trame renvoyée (test sans matériel TI6 : 22/22, `tests/sans_materiel/`).
 Le firmware ne rattrape en plus qu'après une trame actuelle acquittée.
 
-## Test sur matériel
+## Test sur matériel, avec le LoPy4 (recommandé)
+**Matériel** : Pi + RAK, LoPy4 sur sa carte d'extension, **antennes branchées**, plateforme installée.
+**Programme** : [`lopy4/main_r4.py`](lopy4/main_r4.py), `node_id` 78 (déjà dans `seuils.csv`, seuil 300 mm). C'est la chaîne LoPy4 déjà validée par R2 et R5.
+Trames confirmées : sans acquittement, la mesure part dans le tampon ; après une trame actuelle acquittée, une ancienne mesure est renvoyée par minute, avec son `seq` d'origine et le bit 0x20.
+Testé sur PC avec une radio simulée (`python3 lopy4/test_main_r4_simule.py`, aussi dans `tests/sans_materiel/lancer_tests.sh`, TU11) : 10 trames perdues, 10 rattrapées dans l'ordre. **L'acquittement réel n'a jamais été essayé sur la carte** : vérifier dès les premières lignes que `ACQUITTE` s'affiche.
+
+1. Créer le device 78 dans ChirpStack, copier `main_r4.py` en `/flash/main.py` avec `secrets.py`, ouvrir la console (enregistrer le journal), attendre 5 lignes `ACQUITTE`.
+2. Couper la réception : arrêter le packet forwarder sur le Pi. **Ne jamais retirer une antenne.**
+3. Attendre 10 min : lignes `NON_ACQUITTE`, `tampon` augmente. Ne pas redémarrer la carte.
+4. Relancer le packet forwarder.
+5. Attendre `tampon=0` (environ 10 min).
+6. Récupérer `/flash/r4_journal.csv` ; captures : vue technique (événements « reçue en retard »), console.
+
+## Test sur matériel, avec l'ESP32 (variante)
 **Matériel** : Pi + RAK et ESP32, **antennes branchées**, plateforme installée.
 **Firmware** : `emulateur/essai_r4/firmware` (PlatformIO), avec `emulateur/include/secrets.h` rempli. Non compilé à ce jour.
 

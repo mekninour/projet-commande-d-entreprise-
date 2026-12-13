@@ -6,7 +6,7 @@
 ## Ce que l'essai prouve, et ce qu'il ne prouve pas
 
 - **Prouvé :** sans Internet, la chaîne locale continue. Les trames sont reçues, décodées et enregistrées, le moteur lève l'alerte, et les tableaux de bord restent à jour.
-- **Non prouvé :** le **rattrapage** vers l'extérieur, c'est-à-dire l'envoi, au retour d'Internet, des données accumulées pendant la coupure. Il demande un script d'envoi différé qui n'est pas dans le dépôt. Cette partie reste à faire.
+- **Prouvé ensuite (même soir, 23 h 16) :** le **rattrapage** vers l'extérieur, c'est-à-dire l'envoi, au retour d'Internet, des alertes produites pendant la coupure, par le relais OPAL, vers un serveur de test. Voir [`rattrapage/`](rattrapage/README.md).
 
 ## Protocole
 

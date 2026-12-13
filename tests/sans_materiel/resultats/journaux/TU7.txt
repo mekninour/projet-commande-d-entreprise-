@@ -12,6 +12,6 @@ test_mesure_d_une_autre_heure_ignoree (__main__.Format.test_mesure_d_une_autre_h
 test_transitions (__main__.Format.test_transitions) ... ok
 
 ----------------------------------------------------------------------
-Ran 12 tests in 0.092s
+Ran 12 tests in 0.056s
 
 OK

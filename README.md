@@ -47,11 +47,11 @@ Tout tourne sur le Raspberry Pi, sans Internet : la passerelle continue de recev
 | Moteur d'alerte : seuil, montée rapide, anticipation, capteur muet | fait | `plateforme/config/test_*.py` |
 | Tableaux de bord : vue simple et vue technique | fait | captures des essais R2 et R5 |
 | R2 coupure d'Internet : continuité locale et rattrapage | réussi | [R2](passerelle/resilience/essai_R2_coupure_internet/README.md), [rattrapage](passerelle/resilience/essai_R2_coupure_internet/rattrapage/README.md) (vers un serveur de test : l'adresse d'OPAL n'est pas connue) |
-| R3 tampon côté nœud | banc PC seulement | `emulateur/src/rattrapage_r3.cpp` |
-| R4 perte radio sur la carte | pas fait | — |
+| R3 tampon côté nœud | banc PC ; bit `rattrapage` (0x20) levé depuis le 13/12 (anomalie A7) | `emulateur/src/rattrapage_r3.cpp`, test TI6 22/22 |
+| R4 perte radio sur la carte | programmes prêts (LoPy4 et ESP32) et testés sur PC ; **essai sur la carte à faire** | [`emulateur/essai_r4/`](emulateur/essai_r4/test_R4_perte_radio.md) |
 | R5 coupure de courant du Pi | réussi | [R5](passerelle/resilience/essai_R5_coupure_courant/README.md) |
 | Sauvegarde et restauration | testé sur PC | [`resultats_test_PC.md`](passerelle/resilience/sauvegarde/resultats_test_PC.md) |
-| R6 seuil du capteur changé à distance | étude ([`docs/documentation_r6.md`](docs/documentation_r6.md)) ; implémentation en cours | — |
+| R6 seuil du capteur changé à distance | fait (LoPy4 + Node-RED), testé sur PC ; **essai sur la carte à faire** | [`docs/documentation_r6.md`](docs/documentation_r6.md), [`emulateur/r6_seuil_distance/`](emulateur/r6_seuil_distance/README.md) |
 | Export des alertes vers OPAL (G2) | fait | `plateforme/pi-nodered/relais_opal/` : 12 tests |
 | Consommation réelle (M5) | protocole prêt, mesures pas faites | [`mesures/consommation/`](mesures/consommation/README.md) |
 

@@ -39,6 +39,8 @@ else
   non_lance TU8 "Sauvegarde et restauration de la passerelle" "sqlite3, initdb ou pg_ctl absent"
 fi
 suite TU9 "Modèle d'autonomie : redonne les chiffres du L1"  $PY mesures/consommation/autonomie.py --verifier
+suite TU10 "R6 : programme LoPy4, radio simulée"            $PY emulateur/r6_seuil_distance/test_main_r6_simule.py
+suite TU11 "R4 : programme LoPy4, radio simulée"            $PY emulateur/essai_r4/lopy4/test_main_r4_simule.py
 suite TI1 "Campagne M2 reproduite à l'identique (88 lignes)" $PY mesures/analyse/analyse_gain.py --verifier
 suite TI2 "Code LoPy4 = banc PC (88 lignes)"                 $PY tests/sans_materiel/test_parite_lopy4.py
 suite TI3 "Aller-retour encodeur -> décodeur, 11 crues"      node tests/sans_materiel/test_trames_banc_decodeur.js

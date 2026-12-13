@@ -12,7 +12,7 @@ Ce cahier rassemble **tous les tests du projet, réussis et échoués**, avec le
 
 | | Réussis | Échoués | Pas faits |
 |---|---|---|---|
-| Tests sans matériel (15 suites, environ 30 800 vérifications) | toutes (après les corrections A1 et A7 du 13/12) | 0 (avant correction : TI5 2 cas sur 44, TI6 10 cas sur 22) | 0 |
+| Tests sans matériel (17 suites, environ 30 800 vérifications) | toutes (après les corrections A1 et A7 du 13/12) | 0 (avant correction : TI5 2 cas sur 44, TI6 10 cas sur 22) | 0 |
 | Chaîne complète sur PC (15 contrôles) | 15 | 0 | 0 |
 | Essais sur matériel | 5 | 0 | voir §4 |
 
@@ -44,6 +44,8 @@ Prérequis : compilateur C/C++ et `make`, Node.js, Python 3. Pour `--chaine` : M
 | TU7 | Relais OPAL (`test_relais_opal.py`) | format G2, transitions TRIGGERED / ACTIVE / RESOLVED, file d'attente | ✅ 12/12 | journal `TU7.txt` |
 | TU8 | Sauvegarde et restauration (`passerelle/resilience/sauvegarde/tests`) | sauvegarde SQLite + PostgreSQL, 7 copies, refus d'une copie modifiée, restauration | ✅ 8/8 (sur PC) | journal `TU8.txt` |
 | TU9 | Modèle d'autonomie (`autonomie.py --verifier`) | le modèle redonne les chiffres du L1 | ✅ 8/8 | journal `TU9.txt` |
+| TU10 | Programme R6 du LoPy4 avec une radio simulée (`test_main_r6_simule.py`) | seuil reçu par message descendant appliqué à la trame suivante, message invalide ignoré | ✅ | journal `TU10.txt` |
+| TU11 | Programme R4 du LoPy4 avec une radio simulée (`test_main_r4_simule.py`) | 10 trames perdues pendant la coupure, toutes renvoyées dans l'ordre avec leur seq d'origine et le bit 0x20, une par cycle | ✅ 7/7 | journal `TU11.txt` |
 
 ### 2.3 Tests d'intégration ajoutés le 13/12 (`tests/sans_materiel/`)
 
@@ -112,8 +114,8 @@ Par ordre de priorité pour la recette.
 |---|---|---|---|---|---|
 | M1 | Rédiger les résultats du bout en bout T1 à T7 du 03/12 (trame du contrat, extrait S4, continuité des seq, délai, mesure invalide, réglage à chaud, RSSI/SNR) | aucun si les notes existent ; sinon LoPy4 + Pi | un résultat réussi/échoué par cas, captures | 1 h (rédaction) | **compte rendu absent** |
 | M2 | Répétition de la démonstration de recette, avec plan B (chaîne sur PC, §2.4) | LoPy4 + Pi + PC | la démo passe deux fois de suite dans le temps imparti | 1 h | à faire avant le 17/12 |
-| M3 | R6 : changer le seuil du capteur à distance (message descendant v1.3) | LoPy4 + Pi + ChirpStack | le nœud applique le nouveau seuil à la trame suivante, le confirme | 1 h | implémentation en cours (autre fil) |
-| M4 | R4 : coupure radio sur la carte (tampon R3 sur le LoPy4) | LoPy4 + Pi | mesures gardées puis renvoyées avec le bit `rattrapage`, reçues comme « trame en retard » | 1 h 30 | **pas fait** ; d'abord corriger A7 (TI6 échoue sur PC) |
+| M3 | R6 : changer le seuil du capteur à distance (message descendant v1.3) | LoPy4 + Pi + ChirpStack | le nœud applique le nouveau seuil à la trame suivante, le confirme | 1 h | programme prêt et testé sur PC (`emulateur/r6_seuil_distance/`, TU10) |
+| M4 | R4 : coupure radio sur la carte (tampon R3 sur le LoPy4) | LoPy4 + Pi | mesures gardées puis renvoyées avec le bit `rattrapage`, reçues comme « trame en retard » | 1 h 30 | A7 corrigé (TI6 22/22) ; programme LoPy4 prêt et testé sur PC avec une radio simulée (`emulateur/essai_r4/lopy4/`, TU11) |
 | M5 | Consommation réelle du LoPy4 (multimètre, `mesures/consommation/`) | LoPy4 + batterie + multimètre | courants des 5 états relevés, autonomies recalculées | 1 h 30 | **pas fait** (protocole prêt) |
 | M6 | Mémoire du Pi en charge (`free -h`) | Pi | confirme la recommandation Pi 4 2 Go | 10 min | chiffre absent des documents |
 | M7 | Alerte « montée rapide » en temps réel (sans accélération) | LoPy4 + Pi | la vitesse calculée par le moteur est juste ; pas d'alerte précoce | 2 h minimum (extrait de crue) | pas fait |

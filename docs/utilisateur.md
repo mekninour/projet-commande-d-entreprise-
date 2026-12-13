@@ -1,6 +1,6 @@
 # Manuel utilisateur du tableau de bord
 
-**Projet 92 : surveillance des crues · OPALimpact** · Version 0.9 du 13/12/2026, rédigée à partir du code (`plateforme/dashboards/`, branche `recette/preparation` au 13/12). **Captures d'écran à ajouter** aux emplacements `[CAPTURE]`.
+**Projet 92 : surveillance des crues · OPALimpact** · Version 0.9 du 13/12/2026, rédigée à partir du code (`plateforme/dashboards/`, `main` au 13/12). **Captures d'écran à ajouter** aux emplacements `[CAPTURE]`.
 
 ## 1. Ouvrir le tableau de bord
 

@@ -18,6 +18,8 @@ node_id,site,seuil_alerte,montee_rapide_mm_h
 2,ST-VIG-02,300,50
 ```
 
+**Seuils fournis dans le dépôt.** Les capteurs 1 à 9 (`ST-VIG-01` à `09`) sont ceux de l'injecteur et des tests, à 300 mm. Les capteurs 101 à 111 correspondent aux 11 crues de `donnees/scenarios/` (nom du site = code de la station Vigicrues), avec le seuil de démonstration du banc PC : plus basse hauteur de la crue + 500 mm (voir `donnees/README.md`). **Aucun de ces seuils n'est une référence hydrologique** : ils sont à remplacer par les seuils réels de chaque site.
+
 ## Les réglages
 
 | Réglage | Défaut | Unité | Effet | Pourquoi cette valeur |

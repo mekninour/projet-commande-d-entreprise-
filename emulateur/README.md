@@ -4,7 +4,7 @@
 
 Programme qui se fait passer pour le nœud capteur de Brest : il rejoue des séries réelles de hauteur d'eau (E3, E4), décide quand mesurer et quand émettre selon quatre modes (E5 : naïf, fréquence fixe, S4 fidèle au L1, S4 v1 simplifié), construit la trame de 12 octets du contrat d'interface v1.2 (E1) et compte les envois (E6).
 
-**État (22/11/2026) :** tout fonctionne sur ordinateur (banc PC). Le portage sur la carte ESP32 avec la radio (E2) reste à faire.
+**État (13/12/2026) :** tout fonctionne sur ordinateur (banc PC, 11 crues) et sur la carte : les modes tournent sur un **LoPy4** (carte à ESP32, MicroPython) relié à la vraie chaîne LoRaWAN, avec le même nombre de trames que le banc PC (essai M2). Voir [`lopy4/README.md`](lopy4/README.md) pour la carte. Le portage C++ sur une carte ESP32 nue, prévu au départ, n'a pas été fait : le LoPy4 l'a remplacé.
 
 ## Contenu
 
@@ -15,19 +15,26 @@ emulateur/
 │   ├── mesure.h             # struct Mesure, commune à toute la chaîne
 │   ├── modes.h              # E5 : paramètres et état des 3 modes
 │   ├── compteurs.h          # E6 : trames, octets, temps d'air, retard d'alerte
+│   ├── rattrapage_r3.h      # R3 : tampon côté nœud
 │   └── secrets.example.h    # modèle des clés radio (copier en secrets.h, jamais commité)
 ├── src/
-│   └── modes.cpp            # E5 : la seule implémentation des modes (référence)
+│   ├── modes.cpp            # E5 : la seule implémentation des modes (référence)
+│   └── rattrapage_r3.cpp    # R3 : tampon côté nœud (banc PC)
 ├── test/
+│   ├── banc_r3.cpp          # banc du tampon R3
 │   ├── banc_pc.cpp          # banc : rejeu -> modes -> encodeur -> compteurs -> CSV
 │   ├── lancer_campagne.sh   # 4 modes x tous les scénarios -> resultats/
 │   └── test_modes.cpp       # essai rapide d'un mode sur un scénario
-├── resultats/               # campagnes de référence (CSV)
+├── resultats/               # campagnes de référence et campagne M2 (11 crues, CSV)
+├── lopy4/                   # index du code de la carte LoPy4, modèle secrets.example.py
+├── essai_m2_materiel/       # essai M2 sur la carte : modes_m2.py, main_m2.py, journaux, analyse
 └── proto/                   # prototypes Python : rejeu (E4), compteurs, R3
 ```
 
 Les scénarios sont dans [`../donnees/scenarios/`](../donnees/README.md) (format `t_s;date_utc;hauteur_mm`).
-L'encodeur de trame est dans [`../## Utilisation (depuis `emulateur/`)
+L'encodeur de trame est dans [`../trame/encodeur/`](../trame/encodeur/).
+
+## Utilisation (depuis `emulateur/`)
 
 ```bash
 make                     # compile ./banc et ./test_modes

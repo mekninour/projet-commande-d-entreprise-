@@ -1,5 +1,6 @@
 # --- Secrets : ne JAMAIS commiter de clés ---
 secrets.h
+secrets.py
 *.env
 .env*
 !.env.example

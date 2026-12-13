@@ -26,7 +26,7 @@ Tout tourne sur le Raspberry Pi, sans Internet : la passerelle continue de recev
 | Installer la plateforme (Node-RED, moteur d'alerte) sur le Pi | [`plateforme/INSTALLATION.md`](plateforme/INSTALLATION.md) |
 | Sauvegarder et restaurer le Pi | [`passerelle/resilience/sauvegarde/README.md`](passerelle/resilience/sauvegarde/README.md) |
 | Changer un seuil ou un réglage d'alerte sans toucher au code | [`plateforme/config/PARAMETRES.md`](plateforme/config/PARAMETRES.md) |
-| Utiliser les tableaux de bord | [`plateforme/dashboards/README.md`](plateforme/dashboards/README.md) |
+| Utiliser les tableaux de bord | [`docs/utilisateur.md`](docs/utilisateur.md) (manuel utilisateur), [`plateforme/dashboards/README.md`](plateforme/dashboards/README.md) (technique) |
 | Envoyer des trames de test sans radio | [`plateforme/injecteur/README.md`](plateforme/injecteur/README.md) |
 | Rejouer une crue et compter les trames (banc PC) | [`emulateur/README.md`](emulateur/README.md) |
 | Mettre l'émulateur sur la carte LoPy4 | [`emulateur/lopy4/README.md`](emulateur/lopy4/README.md) |

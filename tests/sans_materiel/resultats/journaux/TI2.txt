@@ -1,0 +1,3 @@
+  OK     modes_m2.py (LoPy4) contre le banc PC : 88 ligne(s) identique(s) sur 88
+
+88 réussi(s), 0 échec(s)

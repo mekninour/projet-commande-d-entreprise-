@@ -1,0 +1,46 @@
+  OK     crue 01 naïf        : 1729 trames, 1re alerte -25 min / franchissement (montee_rapide), 1 entrée(s) en alerte
+  OK     crue 01 fixe 30 min :  289 trames, 1re alerte +10 min / franchissement (montee_rapide), 1 entrée(s) en alerte
+  OK     crue 01 S4 (L1)     :  411 trames, 1re alerte -5 min / franchissement (montee_rapide), 1 entrée(s) en alerte
+  OK     crue 01 S4 réglé    :  214 trames, 1re alerte +20 min / franchissement (seuil), 1 entrée(s) en alerte
+  OK     crue 02 naïf        : 1729 trames, 1re alerte -15 min / franchissement (montee_rapide), 2 entrée(s) en alerte
+  OK     crue 02 fixe 30 min :  289 trames, 1re alerte +10 min / franchissement (montee_rapide), 1 entrée(s) en alerte
+  OK     crue 02 S4 (L1)     :  310 trames, 1re alerte -5 min / franchissement (montee_rapide), 1 entrée(s) en alerte
+  OK     crue 02 S4 réglé    :  183 trames, 1re alerte -5 min / franchissement (montee_rapide), 1 entrée(s) en alerte
+  OK     crue 03 naïf        : 1729 trames, 1re alerte -20 min / franchissement (montee_rapide), 1 entrée(s) en alerte
+  OK     crue 03 fixe 30 min :  289 trames, 1re alerte +0 min / franchissement (montee_rapide), 1 entrée(s) en alerte
+  OK     crue 03 S4 (L1)     :  426 trames, 1re alerte -15 min / franchissement (montee_rapide), 1 entrée(s) en alerte
+  OK     crue 03 S4 réglé    :  231 trames, 1re alerte +0 min / franchissement (montee_rapide), 1 entrée(s) en alerte
+  OK     crue 04 naïf        : 1729 trames, 1re alerte -10 min / franchissement (montee_rapide), 1 entrée(s) en alerte
+  OK     crue 04 fixe 30 min :  289 trames, 1re alerte -10 min / franchissement (montee_rapide), 1 entrée(s) en alerte
+  OK     crue 04 S4 (L1)     :  424 trames, 1re alerte -10 min / franchissement (montee_rapide), 1 entrée(s) en alerte
+  OK     crue 04 S4 réglé    :  230 trames, 1re alerte +0 min / franchissement (montee_rapide), 1 entrée(s) en alerte
+  OK     crue 05 naïf        : 1729 trames, 1re alerte -20 min / franchissement (montee_rapide), 1 entrée(s) en alerte
+  OK     crue 05 fixe 30 min :  289 trames, 1re alerte -10 min / franchissement (montee_rapide), 1 entrée(s) en alerte
+  OK     crue 05 S4 (L1)     :  401 trames, 1re alerte -10 min / franchissement (montee_rapide), 1 entrée(s) en alerte
+  OK     crue 05 S4 réglé    :  209 trames, 1re alerte +30 min / franchissement (seuil), 1 entrée(s) en alerte
+  OK     crue 06 naïf        : 1729 trames, 1re alerte -10 min / franchissement (montee_rapide), 1 entrée(s) en alerte
+  OK     crue 06 fixe 30 min :  289 trames, 1re alerte +0 min / franchissement (montee_rapide), 1 entrée(s) en alerte
+  OK     crue 06 S4 (L1)     :  327 trames, 1re alerte +0 min / franchissement (montee_rapide), 1 entrée(s) en alerte
+  OK     crue 06 S4 réglé    :  201 trames, 1re alerte -5 min / franchissement (montee_rapide), 1 entrée(s) en alerte
+  OK     crue 07 naïf        : 2881 trames, aucune alerte
+  OK     crue 07 fixe 30 min :  481 trames, aucune alerte
+  OK     crue 07 S4 (L1)     :  241 trames, aucune alerte
+  OK     crue 07 S4 réglé    :  121 trames, aucune alerte
+  OK     crue 08 naïf        : 1729 trames, 1re alerte +0 min / franchissement (montee_rapide), 1 entrée(s) en alerte
+  OK     crue 08 fixe 30 min :  289 trames, 1re alerte +5 min / franchissement (montee_rapide), 1 entrée(s) en alerte
+  OK     crue 08 S4 (L1)     :  224 trames, 1re alerte +0 min / franchissement (montee_rapide), 1 entrée(s) en alerte
+  OK     crue 08 S4 réglé    :   88 trames, 1re alerte +0 min / franchissement (montee_rapide), 1 entrée(s) en alerte
+  OK     crue 09 naïf        : 1729 trames, 1re alerte -5 min / franchissement (montee_rapide), 1 entrée(s) en alerte
+  OK     crue 09 fixe 30 min :  289 trames, 1re alerte -5 min / franchissement (montee_rapide), 1 entrée(s) en alerte
+  OK     crue 09 S4 (L1)     :  387 trames, 1re alerte -5 min / franchissement (montee_rapide), 1 entrée(s) en alerte
+  OK     crue 09 S4 réglé    :  140 trames, 1re alerte +0 min / franchissement (montee_rapide), 1 entrée(s) en alerte
+  OK     crue 10 naïf        : 2413 trames, 1re alerte -15 min / franchissement (montee_rapide), 1 entrée(s) en alerte
+  OK     crue 10 fixe 30 min :  403 trames, 1re alerte -5 min / franchissement (montee_rapide), 1 entrée(s) en alerte
+  OK     crue 10 S4 (L1)     :  473 trames, 1re alerte -5 min / franchissement (montee_rapide), 1 entrée(s) en alerte
+  OK     crue 10 S4 réglé    :  233 trames, 1re alerte +30 min / franchissement (seuil), 1 entrée(s) en alerte
+  ÉCHEC  crue 11 naïf        : 1976 trames, 1re alerte à t+31.9 h (seuil), 2 entrée(s) en alerte  <- 2 fausse(s) alerte(s)
+  OK     crue 11 fixe 30 min :  330 trames, aucune alerte
+  OK     crue 11 S4 (L1)     :  165 trames, aucune alerte
+  ÉCHEC  crue 11 S4 réglé    :  137 trames, 1re alerte à t+31.9 h (seuil), 2 entrée(s) en alerte  <- 2 fausse(s) alerte(s)
+
+42 réussi(s), 2 échec(s)

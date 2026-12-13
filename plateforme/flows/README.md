@@ -7,6 +7,7 @@
 | `s2_reception.json` | S2 | Reçoit les trames brutes, les décode, contrôle `seq` et publie des mesures propres |
 | `s3_stockage.json` | S3 | Enregistre les mesures et les événements dans SQLite, recharge les 7 derniers jours au démarrage, et expose une API de lecture |
 | `s3_schema.sql` | S3 | Le schéma de la base, pour référence (il est aussi créé automatiquement par le flux) |
+| `r6_seuil_capteur.json` | R6 | Change le seuil capteur d'un nœud par message descendant (fPort 10, confirmed) et suit l'accusé de réception : page `/dashboard/seuil-capteur`. Voir [`../../emulateur/r6_seuil_distance/`](../../emulateur/r6_seuil_distance/README.md) |
 
 ## S2 – Réception des trames
 

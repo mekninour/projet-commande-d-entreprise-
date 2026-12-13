@@ -1,0 +1,299 @@
+[
+  {
+    "id": "e6a1b2c3d4f50001",
+    "type": "tab",
+    "label": "R6 – Seuil capteur à distance",
+    "disabled": false,
+    "info": "Tâche R6 : changer le seuil capteur d'un nœud par message descendant LoRaWAN (fPort 10, confirmed), contrat v1.3. Voir emulateur/r6_seuil_distance/README.md."
+  },
+  {
+    "id": "e6a1b2c3d4f50002",
+    "type": "comment",
+    "z": "e6a1b2c3d4f50001",
+    "name": "R6 : formulaire (page « Seuil capteur ») → encodage 01|seuil|flags → ChirpStack command/down (confirmed, fPort 10) → txack puis ack",
+    "info": "",
+    "x": 470,
+    "y": 40,
+    "wires": []
+  },
+  {
+    "id": "e6a1b2c3d4f50003",
+    "type": "ui-page",
+    "name": "Seuil capteur (R6)",
+    "ui": "b1c2d3e4f5a60002",
+    "path": "/seuil-capteur",
+    "icon": "tune",
+    "layout": "grid",
+    "theme": "b1c2d3e4f5a60003",
+    "breakpoints": [
+      {
+        "name": "Default",
+        "px": "0",
+        "cols": "3"
+      },
+      {
+        "name": "Tablet",
+        "px": "576",
+        "cols": "6"
+      },
+      {
+        "name": "Small Desktop",
+        "px": "768",
+        "cols": "9"
+      },
+      {
+        "name": "Desktop",
+        "px": "1024",
+        "cols": "12"
+      }
+    ],
+    "order": 4,
+    "className": "",
+    "visible": "true",
+    "disabled": "false"
+  },
+  {
+    "id": "e6a1b2c3d4f50004",
+    "type": "ui-group",
+    "name": "Changer le seuil capteur d'un nœud",
+    "page": "e6a1b2c3d4f50003",
+    "width": "12",
+    "height": "1",
+    "order": 1,
+    "showTitle": true,
+    "className": "",
+    "visible": "true",
+    "disabled": "false",
+    "groupType": "default"
+  },
+  {
+    "id": "e6a1b2c3d4f5000a",
+    "type": "mqtt in",
+    "z": "e6a1b2c3d4f50001",
+    "name": "Uplinks ChirpStack",
+    "topic": "application/+/device/+/event/up",
+    "qos": "1",
+    "datatype": "json",
+    "broker": "a1b2c3d4e5f60002",
+    "nl": false,
+    "rap": true,
+    "rh": 0,
+    "inputs": 0,
+    "x": 170,
+    "y": 100,
+    "wires": [
+      [
+        "e6a1b2c3d4f5000b"
+      ]
+    ]
+  },
+  {
+    "id": "e6a1b2c3d4f5000b",
+    "type": "function",
+    "z": "e6a1b2c3d4f50001",
+    "name": "R6 · Annuaire des capteurs",
+    "func": "// R6 – Annuaire : à chaque uplink ChirpStack, retient pour chaque node_id son devEui\n// et son applicationId (nécessaires pour envoyer un message descendant), ainsi que\n// la dernière hauteur et le bit 0 (seuil capteur atteint) de la trame.\n// Entrée : application/<id>/device/<devEui>/event/up (le même message que S2).\nconst up = msg.payload || {};\nconst info = up.deviceInfo || {};\nif (typeof up.data !== \"string\" || !info.devEui) return null;\nconst b = Buffer.from(up.data, \"base64\");\nif (b.length !== 12) return null;                 // pas une trame du contrat (12 octets)\nconst nodeId = b.readUInt16BE(0);\nif (nodeId === 0) return null;\n// applicationId : dans deviceInfo (ChirpStack v4), sinon dans le topic.\nconst morceaux = String(msg.topic || \"\").split(\"/\");\nconst appId = info.applicationId || (morceaux[0] === \"application\" ? morceaux[1] : null);\nconst capteurs = flow.get(\"r6_capteurs\") || {};\ncapteurs[nodeId] = Object.assign(capteurs[nodeId] || {}, {\n    node_id: nodeId,\n    dev_eui: String(info.devEui).toLowerCase(),\n    application_id: appId,\n    nom: info.deviceName || null,\n    derniere_iso: up.time || new Date().toISOString(),\n    water_mm: b.readUInt16BE(2) === 0xFFFF ? null : b.readUInt16BE(2),\n    bit0: (b[7] & 0x01) === 1\n});\nflow.set(\"r6_capteurs\", capteurs);\nreturn { topic: \"r6/vue\" };\n",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 430,
+    "y": 100,
+    "wires": [
+      [
+        "e6a1b2c3d4f50014"
+      ]
+    ]
+  },
+  {
+    "id": "e6a1b2c3d4f5000c",
+    "type": "mqtt in",
+    "z": "e6a1b2c3d4f50001",
+    "name": "Émis (txack)",
+    "topic": "application/+/device/+/event/txack",
+    "qos": "1",
+    "datatype": "json",
+    "broker": "a1b2c3d4e5f60002",
+    "nl": false,
+    "rap": true,
+    "rh": 0,
+    "inputs": 0,
+    "x": 150,
+    "y": 160,
+    "wires": [
+      [
+        "e6a1b2c3d4f5000e"
+      ]
+    ]
+  },
+  {
+    "id": "e6a1b2c3d4f5000d",
+    "type": "mqtt in",
+    "z": "e6a1b2c3d4f50001",
+    "name": "Accusé (ack)",
+    "topic": "application/+/device/+/event/ack",
+    "qos": "1",
+    "datatype": "json",
+    "broker": "a1b2c3d4e5f60002",
+    "nl": false,
+    "rap": true,
+    "rh": 0,
+    "inputs": 0,
+    "x": 150,
+    "y": 200,
+    "wires": [
+      [
+        "e6a1b2c3d4f5000e"
+      ]
+    ]
+  },
+  {
+    "id": "e6a1b2c3d4f5000e",
+    "type": "function",
+    "z": "e6a1b2c3d4f50001",
+    "name": "R6 · Suivi de la commande",
+    "func": "// R6 – Suivi de la commande : événements ChirpStack txack (la passerelle a émis le message)\n// et ack (le nœud a acquitté, ou non, le confirmed downlink).\n// En classe A, le message part après le prochain uplink du nœud, et l'accusé\n// arrive avec l'uplink suivant : compter jusqu'à deux périodes d'émission.\nconst ev = msg.payload || {};\nconst devEui = String((ev.deviceInfo && ev.deviceInfo.devEui) || \"\").toLowerCase();\nconst type = String(msg.topic || \"\").split(\"/\").pop();       // \"txack\" ou \"ack\"\n// Un txack sans queueItemId concerne un message de service LoRaWAN, pas une commande R6.\nconst NUL = \"00000000-0000-0000-0000-000000000000\";\nif (type === \"txack\" && (!ev.queueItemId || ev.queueItemId === NUL)) return null;\nconst commandes = flow.get(\"r6_commandes\") || [];\n// La plus ancienne commande de ce capteur encore sans réponse.\nconst attente = type === \"txack\" ? [\"en_file\"] : [\"en_file\", \"emis\"];\nconst cible = commandes.slice().reverse().find(c => c.dev_eui === devEui && attente.includes(c.etat));\nif (!cible) return null;\nif (type === \"txack\") cible.etat = \"emis\";\nelse cible.etat = ev.acknowledged ? \"acquitte\" : \"non_acquitte\";\ncible.etat_iso = ev.time || new Date().toISOString();\nif (ev.queueItemId) cible.queue_item_id = ev.queueItemId;\nflow.set(\"r6_commandes\", commandes);\nnode.status({ fill: cible.etat === \"non_acquitte\" ? \"red\" : \"green\", shape: \"dot\",\n              text: \"capteur \" + cible.node_id + \" : \" + cible.etat });\nreturn { topic: \"r6/vue\" };\n",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 430,
+    "y": 180,
+    "wires": [
+      [
+        "e6a1b2c3d4f50014"
+      ]
+    ]
+  },
+  {
+    "id": "e6a1b2c3d4f5000f",
+    "type": "inject",
+    "z": "e6a1b2c3d4f50001",
+    "name": "Au démarrage",
+    "props": [
+      {
+        "p": "topic",
+        "vt": "str"
+      }
+    ],
+    "repeat": "",
+    "crontab": "",
+    "once": true,
+    "onceDelay": "2",
+    "topic": "r6/vue",
+    "x": 160,
+    "y": 260,
+    "wires": [
+      [
+        "e6a1b2c3d4f50014"
+      ]
+    ]
+  },
+  {
+    "id": "e6a1b2c3d4f50014",
+    "type": "function",
+    "z": "e6a1b2c3d4f50001",
+    "name": "R6 · Vue",
+    "func": "// R6 – Préparer la vue : capteurs connus et 20 dernières commandes.\nconst capteurs = Object.values(flow.get(\"r6_capteurs\") || {}).sort((a, b) => a.node_id - b.node_id);\nreturn { payload: {\n    capteurs: capteurs,\n    commandes: flow.get(\"r6_commandes\") || [],\n    message: flow.get(\"r6_message\") || null\n} };\n",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 660,
+    "y": 180,
+    "wires": [
+      [
+        "e6a1b2c3d4f50015"
+      ]
+    ]
+  },
+  {
+    "id": "e6a1b2c3d4f50015",
+    "type": "ui-template",
+    "z": "e6a1b2c3d4f50001",
+    "group": "e6a1b2c3d4f50004",
+    "page": "",
+    "ui": "",
+    "name": "R6 – Formulaire et suivi",
+    "order": 1,
+    "width": "12",
+    "height": "0",
+    "head": "",
+    "format": "<template>\n  <div class=\"r6\">\n    <p class=\"aide\">Change le <b>seuil capteur</b> embarqué (cadence accélérée et bit 0 de la trame).\n      Ce n'est pas le seuil d'alerte de la plateforme, qui reste dans <code>seuils.csv</code>.\n      Le message part au <b>prochain envoi</b> du capteur ; l'accusé arrive avec l'envoi suivant.</p>\n    <p v-if=\"!capteurs.length\" class=\"attente\">Aucun capteur vu depuis le démarrage de Node-RED : attendre une trame.</p>\n    <form v-else class=\"formulaire\" @submit.prevent=\"envoyer\">\n      <label>Capteur\n        <select v-model=\"nodeId\">\n          <option v-for=\"c in capteurs\" :key=\"c.node_id\" :value=\"c.node_id\">{{ c.node_id }}{{ c.nom ? ' – ' + c.nom : '' }}</option>\n        </select>\n      </label>\n      <label>Seuil (mm)\n        <input type=\"number\" min=\"0\" max=\"65534\" step=\"1\" v-model.number=\"seuil\" :disabled=\"desactiver\">\n      </label>\n      <label class=\"case\"><input type=\"checkbox\" v-model=\"desactiver\"> Désactiver le seuil capteur</label>\n      <label class=\"case\"><input type=\"checkbox\" v-model=\"immediat\"> Appliquer immédiatement</label>\n      <button type=\"submit\" :disabled=\"!pret\">Envoyer au capteur</button>\n    </form>\n    <p v-if=\"message\" class=\"erreur\">{{ message }}</p>\n\n    <h4>Capteurs</h4>\n    <table>\n      <tr><th>Capteur</th><th>devEui</th><th>Dernière hauteur</th><th>Bit 0 (seuil capteur atteint)</th><th>Dernière trame</th></tr>\n      <tr v-for=\"c in capteurs\" :key=\"c.node_id\">\n        <td>{{ c.node_id }}</td><td><code>{{ c.dev_eui }}</code></td>\n        <td>{{ c.water_mm === null ? 'invalide' : c.water_mm + ' mm' }}</td>\n        <td>{{ c.bit0 ? 'oui' : 'non' }}</td><td>{{ heure(c.derniere_iso) }}</td>\n      </tr>\n    </table>\n\n    <h4>Commandes envoyées</h4>\n    <p v-if=\"!commandes.length\" class=\"attente\">Aucune.</p>\n    <table v-else>\n      <tr><th>Demandée</th><th>Capteur</th><th>Seuil</th><th>Octets</th><th>État</th></tr>\n      <tr v-for=\"(c, i) in commandes\" :key=\"i\">\n        <td>{{ heure(c.demande_iso) }}</td><td>{{ c.node_id }}</td>\n        <td>{{ c.seuil }}{{ c.immediat ? '' : ' (au redémarrage)' }}</td><td><code>{{ c.hex }}</code></td>\n        <td :class=\"c.etat\">{{ libelle[c.etat] }} · {{ heure(c.etat_iso) }}</td>\n      </tr>\n    </table>\n  </div>\n</template>\n\n<script>\nexport default {\n  data () {\n    return { nodeId: null, seuil: 450, desactiver: false, immediat: true,\n      libelle: { en_file: 'en file (attend un envoi du capteur)', emis: 'émis par la passerelle',\n                 acquitte: 'accusé reçu', non_acquitte: 'non acquitté' } }\n  },\n  computed: {\n    vue () { return (this.msg && this.msg.payload) || {} },\n    capteurs () { return this.vue.capteurs || [] },\n    commandes () { return this.vue.commandes || [] },\n    message () { return this.vue.message },\n    pret () { return this.nodeId !== null && (this.desactiver || Number.isInteger(this.seuil)) }\n  },\n  watch: {\n    capteurs (l) { if (this.nodeId === null && l.length) this.nodeId = l[0].node_id }\n  },\n  methods: {\n    envoyer () {\n      this.send({ payload: { node_id: this.nodeId, seuil_mm: this.seuil,\n                             desactiver: this.desactiver, immediat: this.immediat } })\n    },\n    heure (iso) {\n      return iso ? new Date(iso).toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' }) : '—'\n    }\n  }\n}\n</script>\n\n<style scoped>\n.r6 { width: 100%; }\n.aide { color: #5f6368; }\n.attente { color: #5f6368; font-style: italic; }\n.formulaire { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: flex-end; margin: 8px 0 16px; }\n.formulaire label { display: flex; flex-direction: column; font-size: .9rem; }\n.formulaire label.case { flex-direction: row; gap: 6px; align-items: center; }\n.formulaire input[type=number], .formulaire select { padding: 4px 6px; border: 1px solid #c4c7cc; border-radius: 4px; min-width: 120px; }\nbutton { background: #1f3a5f !important; color: #fff !important; border: 0; border-radius: 6px; padding: 8px 16px; cursor: pointer; }\nbutton:disabled { opacity: .5; cursor: default; }\n.erreur { color: #b3261e; font-weight: bold; }\ntable { border-collapse: collapse; width: 100%; margin-bottom: 12px; }\nth, td { text-align: left; padding: 4px 8px; border-bottom: 1px solid #e0e0e0; font-size: .9rem; }\ntd.acquitte { color: #1e7d32; font-weight: bold; }\ntd.non_acquitte { color: #b3261e; font-weight: bold; }\ntd.emis { color: #1f3a5f; }\n</style>\n",
+    "storeOutMessages": true,
+    "passthru": false,
+    "resendOnRefresh": true,
+    "templateScope": "local",
+    "className": "",
+    "x": 860,
+    "y": 180,
+    "wires": [
+      [
+        "e6a1b2c3d4f50016"
+      ]
+    ]
+  },
+  {
+    "id": "e6a1b2c3d4f50016",
+    "type": "function",
+    "z": "e6a1b2c3d4f50001",
+    "name": "R6 · Encoder et mettre en file",
+    "func": "// R6 – Encoder la commande et la mettre dans la file ChirpStack (contrat v1.3).\n// Entrée (formulaire) : { node_id, seuil_mm, desactiver, immediat }\n// Message descendant : fPort 10, 4 octets : 01 | seuil (uint16 big-endian, FFFF = désactiver) | flags\n//   (bit 0 = appliquer immédiatement). Exemple : 450 mm -> 01 01 C2 01.\n// Envoi : MQTT application/<applicationId>/device/<devEui>/command/down,\n//   { devEui, confirmed: true, fPort: 10, data: <base64> } (intégration MQTT de ChirpStack v4).\n// Sortie 1 : vers ChirpStack. Sortie 2 : rafraîchir la vue (aussi en cas de refus).\nconst p = msg.payload || {};\nconst capteurs = flow.get(\"r6_capteurs\") || {};\nconst commandes = flow.get(\"r6_commandes\") || [];\nconst nodeId = parseInt(p.node_id, 10);\nconst c = capteurs[nodeId];\nconst desactiver = p.desactiver === true;\nconst immediat = p.immediat !== false;\nlet erreur = null, valeur = null;\nif (!c) erreur = \"capteur \" + p.node_id + \" inconnu : attendre une première trame\";\nelse if (!c.application_id) erreur = \"applicationId inconnu pour le capteur \" + nodeId;\nelse if (desactiver) valeur = 0xFFFF;\nelse {\n    valeur = Number(p.seuil_mm);\n    if (!Number.isInteger(valeur) || valeur < 0 || valeur > 65534) {\n        erreur = \"seuil invalide : entier de 0 à 65534 mm\";\n    }\n}\nif (erreur) {\n    flow.set(\"r6_message\", erreur);\n    node.status({ fill: \"red\", shape: \"ring\", text: erreur });\n    return [null, { topic: \"r6/vue\" }];\n}\nconst octets = Buffer.from([0x01, valeur >> 8, valeur & 0xFF, immediat ? 0x01 : 0x00]);\nconst commande = {\n    node_id: nodeId,\n    dev_eui: c.dev_eui,\n    seuil: desactiver ? \"désactivé\" : valeur + \" mm\",\n    immediat: immediat,\n    hex: octets.toString(\"hex\").toUpperCase(),\n    demande_iso: new Date().toISOString(),\n    etat: \"en_file\",          // en_file -> emis (txack) -> acquitte | non_acquitte (ack)\n    etat_iso: new Date().toISOString()\n};\ncommandes.unshift(commande);\nflow.set(\"r6_commandes\", commandes.slice(0, 20));\nflow.set(\"r6_message\", null);\nnode.status({ fill: \"blue\", shape: \"dot\", text: \"capteur \" + nodeId + \" : \" + commande.hex });\nreturn [{\n    topic: \"application/\" + c.application_id + \"/device/\" + c.dev_eui + \"/command/down\",\n    payload: { devEui: c.dev_eui, confirmed: true, fPort: 10, data: octets.toString(\"base64\") }\n}, { topic: \"r6/vue\" }];\n",
+    "outputs": 2,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 640,
+    "y": 300,
+    "wires": [
+      [
+        "e6a1b2c3d4f50017",
+        "e6a1b2c3d4f50018"
+      ],
+      [
+        "e6a1b2c3d4f50014"
+      ]
+    ]
+  },
+  {
+    "id": "e6a1b2c3d4f50017",
+    "type": "mqtt out",
+    "z": "e6a1b2c3d4f50001",
+    "name": "ChirpStack command/down",
+    "topic": "",
+    "qos": "1",
+    "retain": "false",
+    "respTopic": "",
+    "contentType": "",
+    "userProps": "",
+    "correl": "",
+    "expiry": "",
+    "broker": "a1b2c3d4e5f60002",
+    "x": 910,
+    "y": 280,
+    "wires": []
+  },
+  {
+    "id": "e6a1b2c3d4f50018",
+    "type": "debug",
+    "z": "e6a1b2c3d4f50001",
+    "name": "Commande envoyée",
+    "active": true,
+    "tosidebar": true,
+    "console": false,
+    "tostatus": false,
+    "complete": "true",
+    "targetType": "full",
+    "x": 900,
+    "y": 320,
+    "wires": []
+  }
+]

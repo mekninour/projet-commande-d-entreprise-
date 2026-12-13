@@ -27,9 +27,12 @@ uint8_t appKey[] = LORAWAN_APP_KEY;
 EtatR3 r3;
 uint16_t seq = 0;
 
-static bool envoyer(const Mesure& m, uint16_t s) {
+// rattrapage = true pour une trame renvoyée depuis le tampon : bit 5 (0x20) du status,
+// contrat v1.3, pour que la plateforme ne la prenne pas pour la mesure actuelle (anomalie A7).
+static bool envoyer(const Mesure& m, uint16_t s, bool rattrapage = false) {
   uint8_t trame[12];
-  encoder_trame(NODE_ID, m.hauteur_mm, 0xFF, s, m.hauteur_mm >= 300 ? 1 : 0, PERIODE_S / 60, trame);
+  uint8_t status = (uint8_t)((m.hauteur_mm >= 300 ? 0x01 : 0) | (rattrapage ? R3_STATUS_RATTRAPAGE : 0));
+  encoder_trame(NODE_ID, m.hauteur_mm, 0xFF, s, status, PERIODE_S / 60, trame);
   int16_t st = node.sendReceive(trame, sizeof trame, 1, true);  // true = confirmé
   Serial.printf("t=%lu seq=%u niveau=%u code=%d %s\n", (unsigned long)(millis() / 1000),
                 s, m.hauteur_mm, st, st > 0 ? "ACQUITTE" : "NON_ACQUITTE");
@@ -68,7 +71,7 @@ void loop() {
   } else if (r3_peut_rattraper(r3, m.t_s, 0)) {
     delay(10000);                        // rattrapage étalé : 1 ancienne trame par minute
     EntreeR3 e;
-    if (r3_depiler(r3, millis() / 1000, e) && !envoyer(e.mesure, e.seq_origine))
+    if (r3_depiler(r3, millis() / 1000, e) && !envoyer(e.mesure, e.seq_origine, true))
       r3_empiler(r3, e.mesure, e.seq_origine);
   }
   Serial.printf("tampon=%u\n", r3_taille(r3));

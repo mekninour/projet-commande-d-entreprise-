@@ -8,8 +8,10 @@
 | `fixe`, scenario_00, coupure 21600:36000 | 8 / 8 | 0 | Réussi |
 | `s4`, scenario_03, coupure 21600:41400 | 3 / 6 | 3 | **Échec** |
 
-Cause de l'échec : une trame rattrapée part avant la première trame actuelle. Le firmware d'essai ci-dessous
-ne rattrape qu'après une trame actuelle acquittée.
+Cause de l'échec : une trame rattrapée part avant la première trame actuelle, sans le bit `rattrapage` (0x20)
+du contrat v1.3 : la plateforme la prend pour la mesure actuelle. **Corrigé le 13/12** : `banc_r3` et le firmware
+d'essai ci-dessous lèvent ce bit sur chaque trame renvoyée (test sans matériel TI6 : 22/22, `tests/sans_materiel/`).
+Le firmware ne rattrape en plus qu'après une trame actuelle acquittée.
 
 ## Test sur matériel
 **Matériel** : Pi + RAK et ESP32, **antennes branchées**, plateforme installée.

@@ -4,6 +4,9 @@
 
 static const uint16_t R3_CAPACITE_MAX = 64;
 
+// Contrat v1.3, bit 5 du status : trame renvoyée depuis le tampon de rattrapage.
+static const uint8_t R3_STATUS_RATTRAPAGE = 0x20;
+
 struct EntreeR3 {
     Mesure   mesure;
     uint16_t seq_origine = 0;

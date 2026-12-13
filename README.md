@@ -2,32 +2,74 @@
 
 Projet Commande Entreprise n°92, IMT Atlantique (campus de Rennes, FISE, 2026-2027), pour **OPALimpact**.
 
-Ce dépôt contient le code du **sous-projet B** : la chaîne de données qui va du nœud capteur jusqu'au tableau de bord. Le nœud capteur réel est développé à Brest (sous-projet A). Les deux équipes sont reliées par un [contrat d'interface](docs/contrat_interface.md) : une trame de 12 octets.
+Ce dépôt contient le code et la documentation technique du **sous-projet B** : la chaîne de données qui va du nœud capteur jusqu'au tableau de bord et aux alertes. Le nœud capteur réel est développé à Brest (sous-projet A). Les deux équipes sont reliées par un [contrat d'interface](docs/contrat_interface.md) : une trame de 12 octets en LoRaWAN, et un message descendant de 4 octets pour la configuration (v1.3).
+
+Enjeu central : **mesurer le gain** d'une transmission optimisée (moins de trames, même information, alerte sans retard) pour préserver l'autonomie des capteurs.
 
 ## Architecture
 
 ```
- Émulateur ESP32 ──LoRaWAN 868 MHz──> Passerelle Raspberry Pi ──> ChirpStack ──MQTT──> Node-RED
- (emulateur/)                         + concentrateur RAK5146      (passerelle/)          (plateforme/)
-                                                                                           ├─ stockage de l'historique
-                                                                                           └─ tableaux de bord
+ Émulateur de nœud ──LoRaWAN 868 MHz──► Passerelle Raspberry Pi ──► ChirpStack ──MQTT──► Node-RED ──► tableaux de bord
+ LoPy4 (ESP32,                          + concentrateur RAK5146      (Docker)              │  S2 réception, S3 SQLite
+ MicroPython)                                                                              ├─► moteur d'alerte (Python)
+ ou banc PC (C++)                                                                          └─► relais OPAL (export des alertes, file d'attente)
 ```
 
-Enjeu central : **mesurer le gain** d'une transmission optimisée (moins de trames, même information) pour préserver l'autonomie des capteurs.
+Tout tourne sur le Raspberry Pi, sans Internet : la passerelle continue de recevoir, stocker, alerter et afficher pendant une coupure, puis renvoie les alertes en attente au retour de la connexion.
+
+## Par où commencer
+
+| Je veux… | Lire |
+|---|---|
+| Comprendre la trame et le message descendant | [`docs/contrat_interface.md`](docs/contrat_interface.md) (le [PDF v1.3](docs/Contrat_d_interface_v1_3.pdf) fait foi) |
+| Installer la passerelle à partir d'une carte SD vide | [`passerelle/README.md`](passerelle/README.md) |
+| Installer la plateforme (Node-RED, moteur d'alerte) sur le Pi | [`plateforme/INSTALLATION.md`](plateforme/INSTALLATION.md) |
+| Sauvegarder et restaurer le Pi | [`passerelle/resilience/sauvegarde/README.md`](passerelle/resilience/sauvegarde/README.md) |
+| Changer un seuil ou un réglage d'alerte sans toucher au code | [`plateforme/config/PARAMETRES.md`](plateforme/config/PARAMETRES.md) |
+| Utiliser les tableaux de bord | [`plateforme/dashboards/README.md`](plateforme/dashboards/README.md) |
+| Envoyer des trames de test sans radio | [`plateforme/injecteur/README.md`](plateforme/injecteur/README.md) |
+| Rejouer une crue et compter les trames (banc PC) | [`emulateur/README.md`](emulateur/README.md) |
+| Mettre l'émulateur sur la carte LoPy4 | [`emulateur/lopy4/README.md`](emulateur/lopy4/README.md) |
+| Voir les crues utilisées | [`donnees/README.md`](donnees/README.md) |
+| Brancher la chaîne sur OPAL | [`docs/export_opal.md`](docs/export_opal.md), [`plateforme/pi-nodered/relais_opal/README.md`](plateforme/pi-nodered/relais_opal/README.md) |
+| Intégrer le capteur de Brest | [`docs/integration_brest.md`](docs/integration_brest.md) |
+| Se former à ChirpStack | [`docs/formations/`](docs/formations/) |
+
+## État des briques (13/12/2026)
+
+| Brique | État | Preuve |
+|---|---|---|
+| Trame : encodeur C, décodeur ChirpStack (v1.3) | fait | `trame/decodeur/test_codec.js` : 18 tests |
+| Émulateur, banc PC : 4 modes, compteurs, 11 crues | fait | `emulateur/resultats/` |
+| Émulateur sur LoPy4, relié à la vraie chaîne | fait | [essai M2](emulateur/essai_m2_materiel/README.md) : mêmes nombres de trames que le PC |
+| Passerelle RAK5146 + ChirpStack | fait, **courte portée seulement** | [`passerelle/README.md`](passerelle/README.md) (antenne et filtres non adaptés au 868 MHz, portée non mesurée) |
+| Node-RED : réception, contrôle des trames perdues et doublons, stockage | fait | `plateforme/flows/test_s2.js` : 45 tests |
+| Moteur d'alerte : seuil, montée rapide, anticipation, capteur muet | fait | `plateforme/config/test_*.py` |
+| Tableaux de bord : vue simple et vue technique | fait | captures des essais R2 et R5 |
+| R2 coupure d'Internet : continuité locale et rattrapage | réussi | [R2](passerelle/resilience/essai_R2_coupure_internet/README.md), [rattrapage](passerelle/resilience/essai_R2_coupure_internet/rattrapage/README.md) (vers un serveur de test : l'adresse d'OPAL n'est pas connue) |
+| R3 tampon côté nœud | banc PC seulement | `emulateur/src/rattrapage_r3.cpp` |
+| R4 perte radio sur la carte | pas fait | — |
+| R5 coupure de courant du Pi | réussi | [R5](passerelle/resilience/essai_R5_coupure_courant/README.md) |
+| Sauvegarde et restauration | testé sur PC | [`resultats_test_PC.md`](passerelle/resilience/sauvegarde/resultats_test_PC.md) |
+| R6 seuil du capteur changé à distance | étude ([`docs/documentation_r6.md`](docs/documentation_r6.md)) ; implémentation en cours | — |
+| Export des alertes vers OPAL (G2) | fait | `plateforme/pi-nodered/relais_opal/` : 12 tests |
+| Consommation réelle (M5) | protocole prêt, mesures pas faites | [`mesures/consommation/`](mesures/consommation/README.md) |
+
+Les seuils fournis (`plateforme/config/seuils.csv`) sont des **seuils de démonstration**, pas des références hydrologiques : OPALimpact doit les remplacer par les seuils réels de chaque site.
 
 ## Organisation du dépôt
 
-| Dossier | Contenu | Binôme |
-|---|---|---|
-| [`trame/`](trame/) | Encodeur et décodeur de la trame de 12 octets, exemples de trames partagés | B2 (encodeur), B1 (décodeur) |
-| [`emulateur/`](emulateur/) | Code ESP32 : pile LoRaWAN, rejeu des séries, modes d'émission, compteurs, tampon côté nœud | B3 |
-| [`passerelle/`](passerelle/) | Raspberry Pi, concentrateur RAK, ChirpStack, stockage local, tests de coupure | B1 |
-| [`plateforme/`](plateforme/) | Flux Node-RED, stockage, injecteur de trames de test, tableaux de bord | B1 |
-| [`donnees/`](donnees/) | Scénarios Vigicrues nettoyés et leur format | B3 |
-| [`mesures/`](mesures/) | Protocole du banc, données brutes des campagnes, analyse | B2, B3, B1 |
-| [`docs/`](docs/) | Contrat d'interface, fiches de formation, documentation d'installation | Tous |
+| Dossier | Contenu |
+|---|---|
+| [`trame/`](trame/) | Encodeur et décodeur de la trame de 12 octets, exemples de trames partagés |
+| [`emulateur/`](emulateur/) | Banc PC (C++) et code de la carte LoPy4 : rejeu des crues, modes d'émission, compteurs, tampon côté nœud |
+| [`passerelle/`](passerelle/) | Raspberry Pi, concentrateur RAK, ChirpStack, sauvegarde, essais de coupure |
+| [`plateforme/`](plateforme/) | Flux Node-RED, stockage, moteur d'alerte, injecteur de trames, tableaux de bord, relais OPAL, déploiement Docker sur le Pi |
+| [`donnees/`](donnees/) | 11 crues Vigicrues nettoyées et leur format |
+| [`mesures/`](mesures/) | Protocole et outils de mesure de la consommation |
+| [`docs/`](docs/) | Contrat d'interface, fiches R6, G1, G2, formations |
 
-Les documents de gestion de projet (comptes rendus, livrables, Gantt) restent sur le **Google Drive** de l'équipe. Ce dépôt ne contient que le code et la documentation technique.
+Les documents de gestion de projet (comptes rendus, livrables, rapport) sont dans le dossier partagé de l'équipe. Ce dépôt ne contient que le code et la documentation technique. **Aucune clé ni aucun mot de passe** ne doit y être ajouté (`secrets.py`, `secrets.h`, `.env` sont ignorés par Git).
 
 ## Équipe
 
@@ -39,15 +81,15 @@ Les documents de gestion de projet (comptes rendus, livrables, Gantt) restent su
 
 Chef de projet : Mathéo Vignaud. Tuteurs : Renzo Navas, Alexander Pelov.
 
-## Démarrer
+## Récupérer le dépôt
 
 ```bash
 git clone https://github.com/mekninour/projet-commande-d-entreprise-.git
 cd projet-commande-d-entreprise-
 ```
 
-Puis lire [CONTRIBUTING.md](CONTRIBUTING.md) avant le premier commit, et le README du dossier sur lequel vous travaillez.
+La version présentée à la recette du 17/12/2026 porte le tag `v1.0-recette`. Pour contribuer, lire [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Licence
 
-À définir avec OPALimpact (le client a une démarche open source ; le choix de licence n'est pas encore validé).
+À valider avec OPALimpact. Proposition de l'équipe : Apache-2.0 ou MIT pour le code, CC BY 4.0 pour la documentation. Tant que ce choix n'est pas fait, aucune licence n'est accordée.

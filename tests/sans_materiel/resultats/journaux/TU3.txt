@@ -34,8 +34,8 @@ Redémarrage de Node-RED ou du Pi (mémoire relue dans la base)
   OK     64 trames en base : mémoire de 64 trames, dernier seq 163
   OK     base vide : première trame acceptée sans contrôle (comme avant)
   OK     plusieurs nœuds : chacun garde son propre dernier seq
-Contrat v1.3 : bits du status et rattrapage
-  OK     bits du status transmis dans la mesure (batterie faible, seuil capteur)
+Contrat v1.5 : bits du status et rattrapage
+  OK     bits du status transmis dans la mesure (mode éco, seuil capteur ; batterie 3,30 V non faible)
   OK     seq 2 réémise avec le bit rattrapage : reconnue comme doublon en retard
   OK     seq 4 perdue puis réémise avec le bit rattrapage : trame reçue en retard
   OK     seq 12 qui suit, avec le bit rattrapage : pas publiée comme mesure actuelle
@@ -52,5 +52,14 @@ Uplinks ChirpStack (LoRaWAN privé)
   OK     puis contrôlée comme une trame point à point
   OK     sans time : heure du serveur ChirpStack (nsTime)
   OK     uplink sans données : rejeté (événement rejet)
+Contrat v1.5 : trames groupées du mode éco (v1.4 §7)
+  OK     trame groupée : 4 mesures publiées (157 à 160), dans l'ordre
+  OK     trame groupée : saut de seq de 4 sans perte signalée
+  OK     relevés groupés datés à −3, −2, −1 × next_min
+  OK     mode éco : prochaine trame attendue après 4 × next_min
+  OK     trame groupée après une coupure : seules les vraies pertes comptent (161 à 166)
+  OK     trame groupée reçue deux fois (en retard) : doublon écarté
+  OK     alerte en mode éco : trame simple immédiate, mesure normale
+  OK     mesure indisponible avec bit alerte par erreur : aucune alerte
 
-45 réussi(s), 0 échec(s)
+53 réussi(s), 0 échec(s)

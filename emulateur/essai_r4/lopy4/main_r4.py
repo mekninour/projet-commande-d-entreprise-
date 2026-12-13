@@ -7,8 +7,8 @@
 #   - sans acquittement, la mesure part dans le tampon (64 au plus, la plus
 #     ancienne est écrasée), avec son seq d'origine ;
 #   - après une trame actuelle acquittée, une seule ancienne mesure est renvoyée
-#     par cycle, avec son seq d'origine et le bit 5 de status (0x20, rattrapage,
-#     contrat v1.3), sinon la plateforme la prendrait pour la mesure actuelle (A7) ;
+#     par cycle, avec son seq d'origine et le bit 6 de status (0x40, rattrapage,
+#     contrat v1.5), sinon la plateforme la prendrait pour la mesure actuelle (A7) ;
 #   - une trame de rattrapage non acquittée retourne dans le tampon.
 # Les octets 9 à 11 restent à 0 (l'option « âge de la mesure » du contrat
 # demande l'accord de Brest).
@@ -29,7 +29,7 @@ ATTENTE_ACK_S = 12            # fin des fenêtres RX1/RX2 et des répétitions
 CAPACITE = 64                 # comme R3_CAPACITE_MAX
 DR = 5                        # DR5 = SF7
 BATT = 0xFF                   # batterie inconnue
-RATTRAPAGE = 0x20             # bit 5 de status, contrat v1.3
+RATTRAPAGE = 0x40             # bit 6 de status, contrat v1.5 (0x20 = défaut radio)
 JOURNAL = '/flash/r4_journal.csv'
 # ----------------------------------------
 
@@ -82,6 +82,7 @@ def main():
         print('join en cours...')
     s = socket.socket(socket.AF_LORA, socket.SOCK_RAW)
     s.setsockopt(socket.SOL_LORA, socket.SO_DR, DR)
+    s.bind(1)                                       # fPort 1 (contrat v1.5)
     s.setsockopt(socket.SOL_LORA, socket.SO_CONFIRMED, True)
     s.setblocking(True)
 

@@ -1,6 +1,8 @@
 OK    défaut : échéance à 2 × 30 + 5 = 65 min
 OK    next_min inconnu (0xFF) : 30 min par défaut
 OK    next_min 15 (vigilance) : échéance à 35 min
+OK    mode éco (contrat v1.5) : une trame toutes les 4 × 30 min → échéance à 2 × 120 + 5 = 245 min
+OK    bit mode éco lu dans la trame enregistrée
 OK    JSON : marge 0 → échéance à 60 min
 OK    CSV : facteur 3 pour le capteur 2 → échéance à 95 min
 OK    64 min sans trame : pas encore muet
@@ -26,7 +28,7 @@ OK    mesure invalide : seul l'objet retour, état normal
 OK    mesure invalide : dernier niveau valide gardé
 [PUBLIÉ] pce92/alertes/1 -> État: NORMAL | Hauteur: 400mm / 300mm | Vitesse: 0.0mm/h | Seq: 2
 OK    trame à heure passée : pas muet juste après son arrivée
-[MUET] Capteur 7 ignoré au démarrage : Capteur 7 introuvable dans /tmp/tmpkgnh3xjf/seuils.csv
+[MUET] Capteur 7 ignoré au démarrage : Capteur 7 introuvable dans /tmp/tmpt15etyi0/seuils.csv
 [MUET] 2 capteur(s) repris depuis la base.
 OK    démarrage : 2 capteurs repris (le 7, inconnu, ignoré)
 OK    démarrage : dernière trame et next_min de la base

@@ -65,6 +65,7 @@ def main():
         print('join en cours...')
     s = socket.socket(socket.AF_LORA, socket.SOCK_RAW)
     s.setsockopt(socket.SOL_LORA, socket.SO_DR, DR)
+    s.bind(1)                                       # fPort 1 (contrat v1.5)
     s.setblocking(True)
 
     f = open(JOURNAL, 'w')

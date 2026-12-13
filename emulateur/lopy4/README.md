@@ -14,7 +14,7 @@ Il n'y a pas de firmware unique : chaque essai a son programme, rangé avec ses 
 | [`../../passerelle/resilience/essai_R2_coupure_internet/rattrapage/main_r2_rattrapage.py`](../../passerelle/resilience/essai_R2_coupure_internet/rattrapage/main_r2_rattrapage.py) | idem en mode naïf, nœud 77 | [R2, rattrapage](../../passerelle/resilience/essai_R2_coupure_internet/rattrapage/README.md) |
 | [`../../passerelle/resilience/essai_R5_coupure_courant/main_r5.py`](../../passerelle/resilience/essai_R5_coupure_courant/main_r5.py) | idem en mode naïf, nœud 76 | [Essai R5](../../passerelle/resilience/essai_R5_coupure_courant/README.md) |
 | [`../../mesures/consommation/lopy4/mesure_conso.py`](../../mesures/consommation/lopy4/mesure_conso.py) | place la carte dans un état à la fois pour mesurer le courant (M5) | [Protocole M5](../../mesures/consommation/README.md) (mesures pas encore faites) |
-| [`../essai_r4/lopy4/main_r4.py`](../essai_r4/lopy4/main_r4.py) | **R4** : trames confirmées, tampon R3 si pas d'acquittement, rattrapage avec le bit 0x20, `node_id` 78 | [Essai R4](../essai_r4/test_R4_perte_radio.md) (à faire) |
+| [`../essai_r4/lopy4/main_r4.py`](../essai_r4/lopy4/main_r4.py) | **R4** : trames confirmées, tampon R3 si pas d'acquittement, rattrapage avec le bit 0x40 (v1.5), `node_id` 78 | [Essai R4](../essai_r4/test_R4_perte_radio.md) (à faire) |
 | [`../r6_seuil_distance/firmware/main_r6.py`](../r6_seuil_distance/firmware/main_r6.py) | **R6** : seuil du capteur reçu par message descendant (fPort 10), `node_id` 60 | [R6](../r6_seuil_distance/README.md) |
 | [`secrets.example.py`](secrets.example.py) | modèle des clés OTAA | — |
 

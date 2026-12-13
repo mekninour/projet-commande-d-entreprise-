@@ -1,4 +1,4 @@
-// PCE 92 – S1 – Tests du décodeur (contrat v1.3). Lancer depuis la racine du dépôt :
+// PCE 92 – S1 – Tests du décodeur (contrat v1.5). Lancer depuis la racine du dépôt :
 //   node trame/decodeur/test_codec.js
 // Aucun paquet à installer. Code de sortie 0 = tout est bon.
 const assert = require("assert");
@@ -30,22 +30,27 @@ for (const line of rows) {
     const d = res.data;
     assert.strictEqual(d.node_id, Number(row.node_id), "node_id");
     assert.strictEqual(d.water_mm, Number(row.water_mm), "water_mm");
-    assert.strictEqual(d.batt_5mv, Number(row.batt_raw), "batt_5mv");
+    assert.strictEqual(d.batt_10mv, Number(row.batt_raw), "batt_10mv");
     assert.strictEqual(d.seq, Number(row.seq), "seq");
     assert.strictEqual(d.status, Number(row.status), "status");
     assert.strictEqual(d.next_min, row.next_min === "255" ? null : Number(row.next_min), "next_min");
   });
 }
 
-// --- 2. Interprétation des champs (contrat v1.2) ------------------------------
+// --- 2. Interprétation des champs (contrat v1.5 = v1.4 de Brest) -------------
 console.log("Interprétation des champs");
-test("exemple officiel : 310 mm, 3,15 V, alerte, prochain envoi 5 min", () => {
-  const d = decode("000301368200 9D 01 05 000000").data;
+test("exemple v1.4 : 310 mm, 3,15 V, alerte, réveil 5 min", () => {
+  const d = decode("000301369100 9D 01 05 000000").data;
   assert.deepStrictEqual([d.water_mm, d.water_valid, d.batt_v, d.alert, d.next_min], [310, true, 3.15, true, 5]);
 });
-test("batterie : 0x00 -> 2,50 V et 0xFE -> 3,77 V", () => {
-  assert.strictEqual(decode("0003002D00009E001E000000").data.batt_v, 2.5);
-  assert.strictEqual(decode("0003002DFE009E001E000000").data.batt_v, 3.77);
+test("batterie : relevés de test de la v1.4 (1,70 / 3,00 / 3,15 / 3,20 / 3,70 / 4,20 V)", () => {
+  const v = { "00": 1.7, "82": 3.0, "91": 3.15, "96": 3.2, "C8": 3.7, "FA": 4.2 };
+  for (const [o, t] of Object.entries(v)) assert.strictEqual(decode("0003002D" + o + "009E001E000000").data.batt_v, t, o);
+});
+test("batterie faible calculée (< 3,20 V), plus de bit", () => {
+  assert.strictEqual(decode("0003002D91009E001E000000").data.batterie_faible, true);
+  assert.strictEqual(decode("0003002D96009E001E000000").data.batterie_faible, false);
+  assert.strictEqual(decode("0003002DFF009E001E000000").data.batterie_faible, false);
 });
 test("valeurs spéciales : water 0xFFFF invalide, batterie 0xFF et next_min 0xFF inconnus", () => {
   const d = decode("000CFFFFFFFFFF00FF000000").data;
@@ -54,46 +59,61 @@ test("valeurs spéciales : water 0xFFFF invalide, batterie 0xFF et next_min 0xFF
 test("status 0x00 -> pas d'alerte", () => {
   assert.strictEqual(decode("0003002DA0009E001E000000").data.alert, false);
 });
-test("status 0x80 (bit réservé en v1.3) -> pas d'alerte + avertissement", () => {
-  const res = decode("0003002DA0009E801E000000");
-  assert.strictEqual(res.data.alert, false);
-  assert.ok(res.warnings.some((w) => w.includes("bits 6-7")));
-});
 
-// --- 2 bis. Bits de status du contrat v1.3 -------------------------------------
-console.log("Bits de status (contrat v1.3)");
-const DRAPEAUX = ["seuil_capteur_actif", "defaut_capteur", "mode_eco", "batterie_faible", "mesure_invalide", "rattrapage"];
+// --- 2 bis. Bits de status (v1.4 §6 + rattrapage 0x40, extension Rennes) ------
+console.log("Bits de status (contrat v1.5)");
+const DRAPEAUX = ["seuil_capteur_actif", "indisponible", "mode_eco", "trame_groupee", "defaut_radio", "rattrapage", "defaut_sd"];
 const drapeaux = (d) => DRAPEAUX.filter((k) => d[k]);
-test("chaque bit 0 à 5 se lit seul, par masque", () => {
-  [0x01, 0x02, 0x04, 0x08, 0x20].forEach((m, i) => {
-    const hex = "0003002DA0009E" + m.toString(16).padStart(2, "0") + "1E000000";
-    const res = decode(hex);
-    assert.deepStrictEqual(res.warnings, [], hex);
-    assert.deepStrictEqual(drapeaux(res.data), [DRAPEAUX[[0, 1, 2, 3, 5][i]]], hex);
-  });
+test("chaque bit se lit seul, par masque", () => {
+  const cas = { 0x01: "seuil_capteur_actif", 0x08: "mode_eco", 0x20: "defaut_radio", 0x40: "rattrapage", 0x80: "defaut_sd" };
+  for (const [m, nom] of Object.entries(cas)) {
+    const hex = "0003002DA0009E" + Number(m).toString(16).padStart(2, "0") + "1E000000";
+    assert.deepStrictEqual(drapeaux(decode(hex).data), [nom], hex);
+  }
 });
-test("bits cumulés : 0x2D -> seuil capteur, mode éco, batterie faible, rattrapage", () => {
-  const d = decode("0003002DA0009E2D1E000000").data;
-  assert.deepStrictEqual(drapeaux(d), ["seuil_capteur_actif", "mode_eco", "batterie_faible", "rattrapage"]);
+test("0x09 = alerte + mode éco (exemple v1.4 §6.1)", () => {
+  const d = decode("0003002DA0009E091E000000").data;
+  assert.deepStrictEqual(drapeaux(d), ["seuil_capteur_actif", "mode_eco"]);
   assert.strictEqual(d.alert, true);
 });
-test("mesure invalide : 0xFFFF + bit 4 -> cohérent, sans avertissement", () => {
-  const res = decode("0003FFFFA0009E101E000000");
+test("bit 2 (libre) -> ignoré, avertissement", () => {
+  const res = decode("0003002DA0009E041E000000");
+  assert.deepStrictEqual(drapeaux(res.data), []);
+  assert.ok(res.warnings.some((w) => w.includes("bit 2")));
+});
+test("mesure indisponible : 0xFFFF + bit 1 -> pas d'alerte, sans avertissement", () => {
+  const res = decode("0003FFFF91009D02050000 00");
   assert.deepStrictEqual(res.warnings, []);
-  assert.deepStrictEqual([res.data.water_valid, res.data.mesure_invalide], [false, true]);
+  assert.deepStrictEqual([res.data.water_valid, res.data.mesure_invalide, res.data.indisponible, res.data.alert], [false, true, true, false]);
 });
-test("bit 4 levé avec un niveau valide -> avertissement", () => {
-  assert.ok(decode("0003002DA0009E101E000000").warnings.some((w) => w.includes("mesure_invalide")));
+test("bit 0 présent par erreur avec bit 1 -> pas d'alerte (v1.4 §10.3)", () => {
+  const res = decode("0003FFFF91009D03050000 00");
+  assert.strictEqual(res.data.alert, false);
+  assert.ok(res.warnings.some((w) => w.includes("alerte ignorée")));
 });
-test("0xFFFF sans bit 4 (encodeur v1.2) -> accepté sans avertissement", () => {
-  const res = decode("0003FFFFA0009E001E000000");
+test("rattrapage 0x40 : bit lu, 0x20 = défaut radio (pas rattrapage)", () => {
+  assert.strictEqual(decode("0003012C910096400500 0000").data.rattrapage, true);
+  const d = decode("0003012C910096200500 0000").data;
+  assert.deepStrictEqual([d.rattrapage, d.defaut_radio], [false, true]);
+});
+test("trame groupée v1.4 §7 : 980, 1010, 1050 puis 1100 mm", () => {
+  const res = decode("0003044C9100A01805F4F7FB");
   assert.deepStrictEqual(res.warnings, []);
-  assert.strictEqual(res.data.water_valid, false);
+  const d = res.data;
+  assert.strictEqual(d.trame_groupee, true);
+  assert.strictEqual(d.water_mm, 1100);
+  assert.deepStrictEqual(d.releves_precedents.map((r) => [r.seq, r.water_mm]), [[157, 980], [158, 1010], [159, 1050]]);
 });
-test("octets réservés 9-11 non nuls -> ignorés", () => {
+test("bit 4 sans mode éco -> groupement ignoré, avertissement", () => {
+  const res = decode("0003044C9100A01005F4F7FB");
+  assert.strictEqual(res.data.trame_groupee, false);
+  assert.strictEqual(res.data.releves_precedents, null);
+  assert.ok(res.warnings.some((w) => w.includes("groupement ignoré")));
+});
+test("octets 9-11 non nuls sans bit 4 -> ignorés", () => {
   const res = decode("0003002DA0009E001EABCDEF");
   assert.deepStrictEqual(res.warnings, []);
-  assert.strictEqual(res.data.water_mm, 45);
+  assert.deepStrictEqual([res.data.water_mm, res.data.releves_precedents], [45, null]);
 });
 
 // --- 3. Trames rejetées ou suspectes -------------------------------------------
@@ -102,7 +122,7 @@ test("trame de 4 octets -> erreur", () => {
   assert.ok(decode("00030136").errors[0].includes("taille de trame invalide"));
 });
 test("node_id = 0 -> trame rejetée (règle 1)", () => {
-  assert.ok(decode("0000013682009D0105000000").errors[0].includes("node_id = 0"));
+  assert.ok(decode("0000013691009D0105000000").errors[0].includes("node_id = 0"));
 });
 test("next_min = 0 -> avertissement", () => {
   assert.ok(decode("0003002DA0009E0000000000").warnings.some((w) => w.includes("next_min = 0")));

@@ -30,15 +30,18 @@ function nouveauFlux() {
     const flow = { get: k => memoire[k], set: (k, v) => { memoire[k] = v; } };
     const global = { get: k => (k === "codec" ? codec : undefined) };
     const node = { status() {}, warn() {}, error() {}, log() {} };
-    function recevoir(seq, water_mm, minute, status = 0) {
-        const octets = [0, 3, water_mm >> 8, water_mm & 255, 0xA0, seq >> 8, seq & 255, status, 30, 0, 0, 0];
+    function recevoir(seq, water_mm, minute, status = 0, reserve = [0, 0, 0]) {
+        const octets = [0, 3, water_mm >> 8, water_mm & 255, 0xA0, seq >> 8, seq & 255, status, 30].concat(reserve);
         const hex = octets.map(o => o.toString(16).padStart(2, "0")).join("").toUpperCase();
         const recu = new Date(Date.UTC(2026, 10, 19, 0, 0) + minute * 60000).toISOString();
         const [mesure] = decoder({ payload: { received_at: recu, payload_hex: hex, source: "test" } }, node, flow, global);
         const [acceptee, evenement] = controler(mesure, node, flow, global);
         // Sortie 2 : un événement, ou plusieurs (tableau) ; evt = le dernier, evts = tous.
         const evts = evenement ? (Array.isArray(evenement) ? evenement : [evenement]).map(e => e.payload) : [];
-        return { mesure: acceptee ? acceptee.payload : null, evt: evts.length ? evts[evts.length - 1] : null, evts: evts };
+        // Sortie 1 : une mesure, ou plusieurs (trame groupée : relevés précédents puis mesure actuelle).
+        const mesures = acceptee ? (Array.isArray(acceptee) ? acceptee : [acceptee]).map(m => m.payload) : [];
+        return { mesure: mesures.length ? mesures[mesures.length - 1] : null, mesures: mesures,
+                 evt: evts.length ? evts[evts.length - 1] : null, evts: evts };
     }
     // Simule le démarrage de Node-RED : la fonction de rechargement reçoit les lignes de la base.
     recevoir.recharger = lignes => recharger({ payload: lignes }, node, flow, global);
@@ -184,19 +187,19 @@ console.log("Redémarrage de Node-RED ou du Pi (mémoire relue dans la base)");
              x.mesure.lost_before === 2 && recevoir.memoire.seq_5.dernier === 10);
 }
 
-console.log("Contrat v1.3 : bits du status et rattrapage");
+console.log("Contrat v1.5 : bits du status et rattrapage");
 {
     const recevoir = nouveauFlux();
     let x = recevoir(1, 30, 0, 0x08 | 0x01);
-    verifier("bits du status transmis dans la mesure (batterie faible, seuil capteur)",
-             x.mesure.batterie_faible === true && x.mesure.seuil_capteur_actif === true && x.mesure.defaut_capteur === false
-             && x.mesure.status === 0x09);
+    verifier("bits du status transmis dans la mesure (mode éco, seuil capteur ; batterie 3,30 V non faible)",
+             x.mesure.mode_eco === true && x.mesure.seuil_capteur_actif === true && x.mesure.defaut_capteur === false
+             && x.mesure.batterie_faible === false && x.mesure.status === 0x09);
     recevoir(2, 31, 30); recevoir(3, 32, 60);
-    x = recevoir(2, 31, 70, 0x20);
+    x = recevoir(2, 31, 70, 0x40);
     verifier("seq 2 réémise avec le bit rattrapage : reconnue comme doublon en retard",
              !x.mesure && x.evt.type === "doublon" && x.evt.en_retard === true);
     recevoir(6, 35, 90);                       // seq 4 et 5 perdues
-    x = recevoir(4, 33, 95, 0x20);
+    x = recevoir(4, 33, 95, 0x40);
     verifier("seq 4 perdue puis réémise avec le bit rattrapage : trame reçue en retard",
              !x.mesure && x.evt.type === "trame_en_retard" && x.evt.rattrapage === true);
 }
@@ -204,16 +207,16 @@ console.log("Contrat v1.3 : bits du status et rattrapage");
     const recevoir = nouveauFlux();
     recevoir(10, 30, 0); recevoir(11, 31, 30);
     // Le nœud a gardé la seq 12 pendant une coupure radio, puis l'envoie avec le bit rattrapage.
-    let x = recevoir(12, 32, 200, 0x20);
+    let x = recevoir(12, 32, 200, 0x40);
     verifier("seq 12 qui suit, avec le bit rattrapage : pas publiée comme mesure actuelle",
              !x.mesure && x.evt.type === "trame_en_retard" && x.evt.mesure_estimee_a === null);
-    x = recevoir(14, 34, 210, 0x20);
+    x = recevoir(14, 34, 210, 0x40);
     verifier("seq 14 avec rattrapage : la perte de la seq 13 est signalée, puis la trame en retard",
              !x.mesure && x.evts.length === 2 && x.evts[0].type === "trames_perdues" && x.evts[0].nombre === 1
              && x.evts[1].type === "trame_en_retard");
     x = recevoir(15, 35, 220);
     verifier("seq 15 sans rattrapage : mesure actuelle normale", x.mesure && !x.evt && x.mesure.lost_before === 0);
-    x = recevoir(13, 33, 225, 0x20);
+    x = recevoir(13, 33, 225, 0x40);
     verifier("seq 13 enfin reçue (rattrapage) : trame en retard, retirée des pertes",
              !x.mesure && x.evt.type === "trame_en_retard" && x.evt.retard_trames === 2);
 }
@@ -260,6 +263,33 @@ console.log("Uplinks ChirpStack (LoRaWAN privé)");
     const [m2, rejet] = decoder({ payload: vide }, node, flow, global);
     verifier("uplink sans données : rejeté (événement rejet)", !m2 && rejet.payload.type === "rejet"
              && rejet.payload.source === "chirpstack");
+}
+
+console.log("Contrat v1.5 : trames groupées du mode éco (v1.4 §7)");
+{
+    const recevoir = nouveauFlux();
+    const ECO = 0x08, GROUPEE = 0x10;
+    recevoir(156, 1000, 0, ECO);
+    // L1 = 980, L2 = 1010, L3 = 1050, L4 = 1100 mm (exemple v1.4) ; réveil toutes les 30 min.
+    let x = recevoir(160, 1100, 120, ECO | GROUPEE, [0xF4, 0xF7, 0xFB]);
+    verifier("trame groupée : 4 mesures publiées (157 à 160), dans l'ordre",
+             x.mesures.map(m => m.seq).join() === "157,158,159,160"
+             && x.mesures.map(m => m.water_mm).join() === "980,1010,1050,1100");
+    verifier("trame groupée : saut de seq de 4 sans perte signalée", x.mesure.lost_before === 0 && !x.evt);
+    verifier("relevés groupés datés à −3, −2, −1 × next_min",
+             x.mesures[0].received_at === "2026-11-19T00:30:00.000Z" && x.mesures[2].received_at === "2026-11-19T01:30:00.000Z"
+             && x.mesures.slice(0, 3).every(m => m.releve_groupe && !m.alert));
+    verifier("mode éco : prochaine trame attendue après 4 × next_min",
+             x.mesure.expected_next_at === "2026-11-19T04:00:00.000Z");
+    x = recevoir(170, 1100, 300, ECO | GROUPEE, [0, 0, 0]);
+    verifier("trame groupée après une coupure : seules les vraies pertes comptent (161 à 166)",
+             x.mesure.lost_before === 6 && x.evt && x.evt.type === "trames_perdues" && x.mesures.length === 4);
+    x = recevoir(160, 1100, 310, ECO | GROUPEE, [0xF4, 0xF7, 0xFB]);
+    verifier("trame groupée reçue deux fois (en retard) : doublon écarté", !x.mesure && x.evt.type === "doublon" && x.evt.en_retard);
+    x = recevoir(171, 1200, 330, ECO | 0x01);
+    verifier("alerte en mode éco : trame simple immédiate, mesure normale", x.mesure && x.mesure.alert && x.mesure.lost_before === 0);
+    x = recevoir(172, 0xFFFF, 340, ECO | 0x02 | 0x01);
+    verifier("mesure indisponible avec bit alerte par erreur : aucune alerte", x.mesure && x.mesure.alert === false && x.mesure.water_mm === null);
 }
 
 console.log("\n" + reussis + " réussi(s), " + echecs + " échec(s)");

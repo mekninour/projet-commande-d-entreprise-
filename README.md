@@ -2,7 +2,7 @@
 
 Projet Commande Entreprise n°92, IMT Atlantique (campus de Rennes, FISE, 2026-2027), pour **OPALimpact**.
 
-Ce dépôt contient le code et la documentation technique du **sous-projet B** : la chaîne de données qui va du nœud capteur jusqu'au tableau de bord et aux alertes. Le nœud capteur réel est développé à Brest (sous-projet A). Les deux équipes sont reliées par un [contrat d'interface](docs/contrat_interface.md) : une trame de 12 octets en LoRaWAN, et un message descendant de 4 octets pour la configuration (v1.3).
+Ce dépôt contient le code et la documentation technique du **sous-projet B** : la chaîne de données qui va du nœud capteur jusqu'au tableau de bord et aux alertes. Le nœud capteur réel est développé à Brest (sous-projet A). Les deux équipes sont reliées par un [contrat d'interface](docs/contrat_interface.md) : une trame de 12 octets en LoRaWAN, et un message descendant de 4 octets pour la configuration (v1.5, qui reprend la v1.4 de Brest).
 
 Enjeu central : **mesurer le gain** d'une transmission optimisée (moins de trames, même information, alerte sans retard) pour préserver l'autonomie des capteurs.
 
@@ -21,7 +21,7 @@ Tout tourne sur le Raspberry Pi, sans Internet : la passerelle continue de recev
 
 | Je veux… | Lire |
 |---|---|
-| Comprendre la trame et le message descendant | [`docs/contrat_interface.md`](docs/contrat_interface.md) (le [PDF v1.3](docs/Contrat_d_interface_v1_3.pdf) fait foi) |
+| Comprendre la trame et le message descendant | [`docs/contrat_interface.md`](docs/contrat_interface.md) (v1.5 ; source : [v1.4 de Brest](docs/OPALNODE_Contrat_Interface_v1.4.pdf)) |
 | Installer la passerelle à partir d'une carte SD vide | [`passerelle/README.md`](passerelle/README.md) |
 | Installer la plateforme (Node-RED, moteur d'alerte) sur le Pi | [`plateforme/INSTALLATION.md`](plateforme/INSTALLATION.md) |
 | Sauvegarder et restaurer le Pi | [`passerelle/resilience/sauvegarde/README.md`](passerelle/resilience/sauvegarde/README.md) |
@@ -39,15 +39,15 @@ Tout tourne sur le Raspberry Pi, sans Internet : la passerelle continue de recev
 
 | Brique | État | Preuve |
 |---|---|---|
-| Trame : encodeur C, décodeur ChirpStack (v1.3) | fait | `trame/decodeur/test_codec.js` : 18 tests |
+| Trame : encodeur C, décodeur ChirpStack (v1.5, trames groupées comprises) | fait | `trame/decodeur/test_codec.js` : 23 tests |
 | Émulateur, banc PC : 4 modes, compteurs, 11 crues | fait | `emulateur/resultats/` |
 | Émulateur sur LoPy4, relié à la vraie chaîne | fait | [essai M2](emulateur/essai_m2_materiel/README.md) : mêmes nombres de trames que le PC |
 | Passerelle RAK5146 + ChirpStack | fait, **courte portée seulement** | [`passerelle/README.md`](passerelle/README.md) (antenne et filtres non adaptés au 868 MHz, portée non mesurée) |
-| Node-RED : réception, contrôle des trames perdues et doublons, stockage | fait | `plateforme/flows/test_s2.js` : 45 tests |
+| Node-RED : réception, contrôle des trames perdues et doublons, stockage | fait | `plateforme/flows/test_s2.js` : 53 tests (trames groupées v1.5 comprises) |
 | Moteur d'alerte : seuil, montée rapide, anticipation, capteur muet | fait | `plateforme/config/test_*.py` |
 | Tableaux de bord : vue simple et vue technique | fait | captures des essais R2 et R5 |
 | R2 coupure d'Internet : continuité locale et rattrapage | réussi | [R2](passerelle/resilience/essai_R2_coupure_internet/README.md), [rattrapage](passerelle/resilience/essai_R2_coupure_internet/rattrapage/README.md) (vers un serveur de test : l'adresse d'OPAL n'est pas connue) |
-| R3 tampon côté nœud | banc PC ; bit `rattrapage` (0x20) levé depuis le 13/12 (anomalie A7) | `emulateur/src/rattrapage_r3.cpp`, test TI6 22/22 |
+| R3 tampon côté nœud | banc PC ; bit `rattrapage` levé depuis le 13/12 (anomalie A7), `0x40` depuis le contrat v1.5 | `emulateur/src/rattrapage_r3.cpp`, test TI6 22/22 |
 | R4 perte radio sur la carte | programmes prêts (LoPy4 et ESP32) et testés sur PC ; **essai sur la carte à faire** | [`emulateur/essai_r4/`](emulateur/essai_r4/test_R4_perte_radio.md) |
 | R5 coupure de courant du Pi | réussi | [R5](passerelle/resilience/essai_R5_coupure_courant/README.md) |
 | Sauvegarde et restauration | testé sur PC | [`resultats_test_PC.md`](passerelle/resilience/sauvegarde/resultats_test_PC.md) |

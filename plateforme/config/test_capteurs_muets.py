@@ -80,6 +80,11 @@ verifie("next_min inconnu (0xFF) : 30 min par défaut",
         m.echeance_capteur({"dernier_datetime": heure(0), "next_min": None}, p) == heure(65))
 verifie("next_min 15 (vigilance) : échéance à 35 min",
         m.echeance_capteur({"dernier_datetime": heure(0), "next_min": 15}, p) == heure(35))
+verifie("mode éco (contrat v1.5) : une trame toutes les 4 × 30 min → échéance à 2 × 120 + 5 = 245 min",
+        m.echeance_capteur({"dernier_datetime": heure(0), "next_min": 30, "mode_eco": True}, p) == heure(245))
+verifie("bit mode éco lu dans la trame enregistrée",
+        m.mode_eco_de_trame("0003044C9100A01805F4F7FB") and not m.mode_eco_de_trame("0003013691009D0105000000")
+        and not m.mode_eco_de_trame(None))
 with open(json_path, "w", encoding="utf-8") as f:
     json.dump({"muet_marge_min": 0}, f)
 verifie("JSON : marge 0 → échéance à 60 min",

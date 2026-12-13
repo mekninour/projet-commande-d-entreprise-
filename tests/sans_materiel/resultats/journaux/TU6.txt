@@ -1,0 +1,45 @@
+OK    défaut : échéance à 2 × 30 + 5 = 65 min
+OK    next_min inconnu (0xFF) : 30 min par défaut
+OK    next_min 15 (vigilance) : échéance à 35 min
+OK    JSON : marge 0 → échéance à 60 min
+OK    CSV : facteur 3 pour le capteur 2 → échéance à 95 min
+OK    64 min sans trame : pas encore muet
+[MUET] pce92/alertes/1 -> capteur muet (dernière trame 2026-11-26T10:00:00.000Z, attendue au plus tard 2026-11-26T11:05:00+00:00)
+OK    66 min sans trame : un objet publié
+OK    objet muet : topic pce92/alertes/1, retenu
+OK    objet muet : etat muet, cause capteur_muet
+OK    objet muet : dernier niveau et heure de la dernière trame
+OK    objet muet : mêmes champs que l'objet AL3 habituel
+OK    contrôles suivants : rien de plus (une seule publication)
+[RETOUR] pce92/alertes/1 -> le capteur 1 émet de nouveau (seq 11)
+[PUBLIÉ] pce92/alertes/1 -> État: ALERTE | Hauteur: 1050mm / 300mm | Vitesse: -15.0mm/h | Seq: 11
+OK    retour : deux objets publiés (retour puis mesure)
+OK    retour : cause retour_capteur, état d'avant le silence (alerte)
+OK    retour : puis l'objet habituel de la mesure
+OK    retour : le capteur n'est plus muet
+[PUBLIÉ] pce92/alertes/1 -> État: ALERTE | Hauteur: 1050mm / 300mm | Vitesse: 0.0mm/h | Seq: 12
+OK    trame suivante : pas de nouvel objet retour
+OK    nouvelle échéance depuis la dernière arrivée
+[RETOUR] pce92/alertes/1 -> le capteur 1 émet de nouveau (seq 11)
+[INFO] Capteur 1 : mesure invalide ignorée.
+OK    mesure invalide : seul l'objet retour, état normal
+OK    mesure invalide : dernier niveau valide gardé
+[PUBLIÉ] pce92/alertes/1 -> État: NORMAL | Hauteur: 400mm / 300mm | Vitesse: 0.0mm/h | Seq: 2
+OK    trame à heure passée : pas muet juste après son arrivée
+[MUET] Capteur 7 ignoré au démarrage : Capteur 7 introuvable dans /tmp/tmpicbwck8j/seuils.csv
+[MUET] 2 capteur(s) repris depuis la base.
+OK    démarrage : 2 capteurs repris (le 7, inconnu, ignoré)
+OK    démarrage : dernière trame et next_min de la base
+OK    démarrage : dernier niveau valide (pas la trame invalide)
+[MUET] pce92/alertes/1 -> capteur muet (dernière trame 2026-11-26T11:00:00.000Z, attendue au plus tard 2026-11-26T12:05:00+00:00)
+OK    démarrage : capteur 1 muet à 60 + 65 min, capteur 2 pas encore (3 × 15 + 5)
+[MUET] pce92/alertes/2 -> capteur muet (dernière trame 2026-11-26T11:30:00.000Z, attendue au plus tard 2026-11-26T12:20:00+00:00)
+OK    démarrage : capteur 2 muet à 90 + 50 min
+[MUET] Base illisible (unable to open database file) : aucune échéance reprise au démarrage.
+OK    base absente : rien repris, pas d'erreur
+OK    bit du nœud à 1 sous le seuil du moteur : pas en alerte
+OK    2 mesures au-dessus puis 950 mm : toujours en alerte (hystérésis), bit du nœud à 0
+OK    avant = mesure en cours : elle n'est pas comptée deux fois
+OK    capteur sans historique : None
+
+Tous les tests passent.

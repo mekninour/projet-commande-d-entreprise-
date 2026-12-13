@@ -1,0 +1,56 @@
+Cas déjà gérés
+  OK     trames normales : 3 mesures, aucun événement
+  OK     seq 2 puis 5 : mesure gardée, 2 trames perdues
+  OK     doublon immédiat : écarté, événement doublon (pas en retard)
+Doublon en retard (scénario doublon)
+  OK     seq 4 revient après la 7, identique : écartée, événement doublon en retard
+  OK     la seq 8 suivante est normale (pas de fausses pertes)
+Trames en retard (scénario retransmission_differee)
+  OK     seq 4 puis 8 : 3 trames perdues (5, 6, 7)
+  OK     renvoi de la seq 4, déjà reçue : doublon en retard
+  OK     seq 5, 6, 7 renvoyées : pas publiées comme mesures actuelles
+  OK     seq 5, 6, 7 renvoyées : événement trame_en_retard avec la mesure
+  OK     heure de mesure estimée de la seq 5 = seq 9 − 4 × 30 min
+  OK     la seq 10 suivante est normale
+Même trame en retard reçue deux fois
+  OK     1re fois : trame en retard ; 2e fois : doublon en retard
+Redémarrage du nœud
+  OK     seq 4 puis 1 avec une autre mesure : retour de seq, mesure gardée
+  OK     après le redémarrage, la seq 2 est normale (mémoire repartie de zéro)
+  OK     seq 1 identique qui revient : doublon en retard (pas un redémarrage)
+Mémoire limitée aux 64 dernières trames
+  OK     seq 5 qui revient 75 trames plus tard : trop ancienne, traitée comme un redémarrage
+Redémarrage de Node-RED ou du Pi (mémoire relue dans la base)
+  OK     seq 22 en base puis seq 47 : 24 trames perdues signalées
+  OK     puis la seq 48 est normale
+  OK     seq 22 en base puis seq 23 : aucune perte
+  OK     la seq 22 déjà en base revient : doublon écarté
+  OK     la seq 21 déjà en base revient : doublon en retard
+  OK     pertes 3 à 5 relues dans la base : la seq 4 renvoyée est une trame en retard
+  OK     seq 4 reçue en retard avant l'arrêt : plus comptée comme perdue (3 et 5 le restent)
+  OK     puis la seq 4 revient encore : doublon en retard
+  OK     le nœud a aussi redémarré (seq 2 après 22) : retour de seq, mesure gardée
+  OK     un nœud déjà vu depuis le démarrage n'est pas écrasé
+  OK     64 trames en base : mémoire de 64 trames, dernier seq 163
+  OK     base vide : première trame acceptée sans contrôle (comme avant)
+  OK     plusieurs nœuds : chacun garde son propre dernier seq
+Contrat v1.3 : bits du status et rattrapage
+  OK     bits du status transmis dans la mesure (batterie faible, seuil capteur)
+  OK     seq 2 réémise avec le bit rattrapage : reconnue comme doublon en retard
+  OK     seq 4 perdue puis réémise avec le bit rattrapage : trame reçue en retard
+  OK     seq 12 qui suit, avec le bit rattrapage : pas publiée comme mesure actuelle
+  OK     seq 14 avec rattrapage : la perte de la seq 13 est signalée, puis la trame en retard
+  OK     seq 15 sans rattrapage : mesure actuelle normale
+  OK     seq 13 enfin reçue (rattrapage) : trame en retard, retirée des pertes
+  OK     sans bit rattrapage, seq ancienne et autre mesure : toujours un redémarrage du nœud
+Uplinks ChirpStack (LoRaWAN privé)
+  OK     data (base64) -> payload_hex
+  OK     meilleure réception gardée (RSSI −95, SNR 6)
+  OK     heure de réception = time de ChirpStack
+  OK     source chirpstack, devEui et fCnt gardés
+  OK     décodée par le codec S1, pas par « object » : 268 mm, nœud 3, seq 4660
+  OK     puis contrôlée comme une trame point à point
+  OK     sans time : heure du serveur ChirpStack (nsTime)
+  OK     uplink sans données : rejeté (événement rejet)
+
+45 réussi(s), 0 échec(s)

@@ -1,0 +1,10 @@
+[Unit]
+Description=Sauvegarde quotidienne PCE92
+
+[Timer]
+OnCalendar=*-*-* 02:00:00
+Persistent=true
+Unit=pce92-sauvegarde.service
+
+[Install]
+WantedBy=timers.target

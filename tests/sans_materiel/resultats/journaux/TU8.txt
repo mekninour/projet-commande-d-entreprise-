@@ -1,0 +1,13 @@
+test_01_sauvegarde_wal_et_restauration_complete (__main__.SauvegardeTest.test_01_sauvegarde_wal_et_restauration_complete) ... ok
+test_02_retenir_sept_copies (__main__.SauvegardeTest.test_02_retenir_sept_copies) ... ok
+test_03_refuser_une_sauvegarde_modifiee (__main__.SauvegardeTest.test_03_refuser_une_sauvegarde_modifiee) ... ok
+test_04_support_absent (__main__.SauvegardeTest.test_04_support_absent) ... ok
+test_05_echec_postgresql_ne_publie_pas_de_copie (__main__.SauvegardeTest.test_05_echec_postgresql_ne_publie_pas_de_copie) ... ok
+test_06_restauration_des_configurations_seules (__main__.SauvegardeTest.test_06_restauration_des_configurations_seules) ... ok
+test_07_conserver_la_base_precedente (__main__.SauvegardeTest.test_07_conserver_la_base_precedente) ... ok
+test_08_base_source_absente (__main__.SauvegardeTest.test_08_base_source_absente) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 5.194s
+
+OK

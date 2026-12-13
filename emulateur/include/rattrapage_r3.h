@@ -4,6 +4,11 @@
 
 static const uint16_t R3_CAPACITE_MAX = 64;
 
+// Contrat v1.3, bit 5 du status : la trame vient du tampon de rattrapage.
+// À lever sur TOUTE trame renvoyée depuis le tampon, sinon la plateforme (S2)
+// prend l'ancienne mesure pour la mesure actuelle (anomalie A7, essai R4).
+static const uint8_t R3_STATUS_RATTRAPAGE = 0x20;
+
 struct EntreeR3 {
     Mesure   mesure;
     uint16_t seq_origine = 0;

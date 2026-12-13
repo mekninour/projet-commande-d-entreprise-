@@ -1,0 +1,45 @@
+scenario,mode,trames,retard_alerte_moteur_min,cause,entrees_alerte,resultat
+01,naïf,1729,-25,montee_rapide,1,réussi
+01,fixe 30 min,289,10,montee_rapide,1,réussi
+01,S4 (L1),411,-5,montee_rapide,1,réussi
+01,S4 réglé,214,20,seuil,1,réussi
+02,naïf,1729,-15,montee_rapide,2,réussi
+02,fixe 30 min,289,10,montee_rapide,1,réussi
+02,S4 (L1),310,-5,montee_rapide,1,réussi
+02,S4 réglé,183,-5,montee_rapide,1,réussi
+03,naïf,1729,-20,montee_rapide,1,réussi
+03,fixe 30 min,289,0,montee_rapide,1,réussi
+03,S4 (L1),426,-15,montee_rapide,1,réussi
+03,S4 réglé,231,0,montee_rapide,1,réussi
+04,naïf,1729,-10,montee_rapide,1,réussi
+04,fixe 30 min,289,-10,montee_rapide,1,réussi
+04,S4 (L1),424,-10,montee_rapide,1,réussi
+04,S4 réglé,230,0,montee_rapide,1,réussi
+05,naïf,1729,-20,montee_rapide,1,réussi
+05,fixe 30 min,289,-10,montee_rapide,1,réussi
+05,S4 (L1),401,-10,montee_rapide,1,réussi
+05,S4 réglé,209,30,seuil,1,réussi
+06,naïf,1729,-10,montee_rapide,1,réussi
+06,fixe 30 min,289,0,montee_rapide,1,réussi
+06,S4 (L1),327,0,montee_rapide,1,réussi
+06,S4 réglé,201,-5,montee_rapide,1,réussi
+07,naïf,2881,,,0,réussi
+07,fixe 30 min,481,,,0,réussi
+07,S4 (L1),241,,,0,réussi
+07,S4 réglé,121,,,0,réussi
+08,naïf,1729,0,montee_rapide,1,réussi
+08,fixe 30 min,289,5,montee_rapide,1,réussi
+08,S4 (L1),224,0,montee_rapide,1,réussi
+08,S4 réglé,88,0,montee_rapide,1,réussi
+09,naïf,1729,-5,montee_rapide,1,réussi
+09,fixe 30 min,289,-5,montee_rapide,1,réussi
+09,S4 (L1),387,-5,montee_rapide,1,réussi
+09,S4 réglé,140,0,montee_rapide,1,réussi
+10,naïf,2413,-15,montee_rapide,1,réussi
+10,fixe 30 min,403,-5,montee_rapide,1,réussi
+10,S4 (L1),473,-5,montee_rapide,1,réussi
+10,S4 réglé,233,30,seuil,1,réussi
+11,naïf,1976,,,0,réussi
+11,fixe 30 min,330,,,0,réussi
+11,S4 (L1),165,,,0,réussi
+11,S4 réglé,137,,,0,réussi

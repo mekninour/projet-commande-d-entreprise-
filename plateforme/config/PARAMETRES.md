@@ -18,6 +18,8 @@ node_id,site,seuil_alerte,montee_rapide_mm_h
 2,ST-VIG-02,300,50
 ```
 
+**Seuils fournis dans le dépôt.** Les capteurs 1 à 9 (`ST-VIG-01` à `09`) sont ceux de l'injecteur et des tests, à 300 mm. Les capteurs 101 à 111 correspondent aux 11 crues de `donnees/scenarios/` (nom du site = code de la station Vigicrues), avec le seuil de démonstration du banc PC : plus basse hauteur de la crue + 500 mm (voir `donnees/README.md`). **Aucun de ces seuils n'est une référence hydrologique** : ils sont à remplacer par les seuils réels de chaque site.
+
 ## Les réglages
 
 | Réglage | Défaut | Unité | Effet | Pourquoi cette valeur |
@@ -27,7 +29,8 @@ node_id,site,seuil_alerte,montee_rapide_mm_h
 | `hysteresis_pct` | 10 | % | une fois en alerte, on n'en sort que sous seuil × (1 − 10 %) : évite le clignotement autour du seuil | Livrable 1 |
 | `montee_rapide_mm_h` | 200 | mm/h | au-dessus du seuil, alerte immédiate (sans attendre la persistance) si l'eau monte au moins aussi vite. 0 = désactivé | calibrée sur 5 crues Vigicrues : au-dessus du bruit du capteur, détecte toutes les montées observées (voir AL4) |
 | `temps_avant_seuil_min` | 15 | min | sous le seuil, alerte anticipée si, au rythme actuel, le seuil sera atteint dans ce délai. 0 = désactivé | une trame toutes les 15 min en vigilance (stratégie S4) |
-| `saut_max_mm` | 1500 | mm | un écart plus grand entre deux mesures est jugé impossible (valeur aberrante) : il ne compte ni pour la vitesse ni pour l'anticipation. 0 = désactivé | 4 sauts aberrants de plus de 1,5 m observés sur la station 4 |
+| `saut_max_mm` | 1500 | mm | une mesure qui s'écarte de plus de cette valeur de la dernière mesure crédible est **mise de côté** : elle ne compte ni pour la persistance, ni pour la vitesse, ni pour l'anticipation, et ne change pas l'état d'alerte. Si la mesure suivante concorde avec elle (écart ≤ `saut_max_mm`), le nouveau niveau est accepté (vrai changement, pas un pic). 0 = désactivé | 4 sauts aberrants de plus de 1,5 m observés sur la station 4 ; corrige la fausse alerte de la crue 11 (anomalie A1) |
+| `montee_rapide_confirmations` | 1 | mesures | nombre de mesures **de suite** qui doivent remplir la condition « montée rapide » (au-dessus du seuil) ou « seuil bientôt atteint » (en dessous) avant l'alerte. 1 = dès la première mesure ; 2 = un pic isolé ne déclenche plus d'alerte, mais une vraie montée rapide est signalée une période d'envoi plus tard | **choix à faire avec OPALimpact** (anomalie A2) : une fausse alerte sur un pic coûte-t-elle plus qu'un retard d'une période ? Avec 2, le mode « fixe 30 min » alerte jusqu'à 30 min plus tard sur 5 des 11 crues ; S4 reste sous une période de retard sur les 11 crues |
 | `muet_facteur_next_min` | 2 | trames | capteur muet si aucune trame depuis `muet_facteur_next_min` × `next_min` + `muet_marge_min` | tolère une trame perdue isolée sans fausse alarme |
 | `muet_marge_min` | 5 | min | marge ajoutée à l'échéance (retard réseau, horloge du nœud) | même règle que le tableau de bord (2 × `next_min` + 5 min) |
 | `muet_next_min_defaut` | 30 | min | `next_min` utilisé quand la trame ne le donne pas (0xFF) | période fixe de la V1 |

@@ -154,7 +154,7 @@ static void campagne(const std::vector<Mesure>& v, const char* scenario, Mode mo
         while (dispo && r3_peut_rattraper(r3, m.t_s, emis_ce_cycle)) {
             if (!r3_depiler(r3, m.t_s, entree)) break;
             bool alerte_r = s4 ? e.en_alerte : tem.en_alerte;
-            uint8_t st = alerte_r ? STATUS_ALERTE : 0;
+            uint8_t st = (uint8_t)((alerte_r ? STATUS_ALERTE : 0) | R3_STATUS_RATTRAPAGE);
 
             uint8_t trame[TAILLE_TRAME];
             encoder_trame(NODE_ID, entree.mesure.hauteur_mm, BATT_INCONNUE, entree.seq_origine,

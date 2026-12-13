@@ -59,7 +59,7 @@ En tête du nœud *Préparer l'affichage* :
 |---|---|---|
 | Seuil de secours | 300 mm | repère de danger (Géorisques) ; utilisé seulement si le moteur est arrêté |
 | Annonce du dépassement (vue simple) | si prévu dans moins de 2 h | au-delà, le chiffre n'a pas de sens pour la mairie |
-| Actions par état | NORMAL : aucune action ; ALERTE : prévenir les zones à risque et se préparer à évacuer | à faire valider par le client |
+| Actions par état | NORMAL : aucune action ; ALERTE : prévenir les zones à risque | à faire valider par le client |
 | Batterie faible | bit `batterie_faible` levé par le nœud, ou tension sous 3,20 V | contrat v1.3 |
 
 ## Limites

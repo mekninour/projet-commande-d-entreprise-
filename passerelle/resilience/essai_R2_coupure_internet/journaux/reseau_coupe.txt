@@ -1,0 +1,5 @@
+COUPURE 2026-12-09T20:25:14Z
+aucune route par défaut
+ping: connect: Network is unreachable
+HTTP 000
+curl : échec

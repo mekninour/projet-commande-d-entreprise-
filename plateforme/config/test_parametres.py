@@ -7,6 +7,7 @@ import os
 import sys
 import tempfile
 import types
+from datetime import datetime, timedelta, timezone
 
 # Le moteur importe paho-mqtt ; ces tests n'en ont pas besoin.
 if "paho" not in sys.modules:
@@ -86,6 +87,31 @@ t, v, tend = m.calculer_temps_avant_depassement(trame(2500, 5), trame(500, 0), 3
 verifie("saut de 2 m > 1,5 m : ni vitesse ni anticipation", t is None and v is None)
 t, v, tend = m.calculer_temps_avant_depassement(trame(600, 30), trame(500, 0), 3000, 1500)
 verifie("montée normale : vitesse 200 mm/h", v == 200.0 and tend == "montante")
+
+# 7. Valeurs aberrantes consécutives (anomalie A1, crue 11) : pas de fausse alerte
+p = dict(m.PARAMETRES_DEFAUT)
+def rejouer(hauteurs, p, seuil=570, pas_min=5):
+    etat, causes = None, []
+    for i, h in enumerate(hauteurs):
+        t = (datetime(2026, 11, 12, tzinfo=timezone.utc) + timedelta(minutes=pas_min * i)).isoformat()
+        etat, cause, _, _, _ = m.evaluer(etat, {"water_mm": h, "received_at": t, "seq": i}, seuil, p)
+        causes.append(cause if etat["alert"] else None)
+    return causes
+c = rejouer([180, 182, 4470, 2328, 181, 183], p)
+verifie("A1 : 4470 puis 2328 mm entre deux mesures à 18 cm : aucune alerte", not any(c))
+c = rejouer([180, 182, 2000, 2010, 2020, 2030], p)
+verifie("A1 : vrai saut de niveau confirmé par 2 mesures concordantes : alerte quand même", any(c))
+c = rejouer([180, 300, 450, 600, 750, 900], p)
+verifie("A1 : crue normale (pas de saut) : alerte", any(c))
+
+# 8. Pic isolé (anomalie A2) : réglable avec montee_rapide_confirmations
+pic = [180, 182, 181, 652, 183, 182]
+c = rejouer(pic, dict(p, montee_rapide_confirmations=1), seuil=500, pas_min=30)
+verifie("A2, confirmations = 1 (défaut) : le pic isolé déclenche « montée rapide »", "montee_rapide" in c)
+c = rejouer(pic, dict(p, montee_rapide_confirmations=2), seuil=500, pas_min=30)
+verifie("A2, confirmations = 2 : le pic isolé ne déclenche rien", not any(c))
+c = rejouer([180, 300, 450, 600, 750, 900], dict(p, montee_rapide_confirmations=2, persistance_mesures=5), seuil=500, pas_min=30)
+verifie("A2, confirmations = 2 : une vraie montée rapide déclenche quand même", "montee_rapide" in c)
 
 print("\n" + ("Tous les tests passent." if echecs == 0 else f"{echecs} test(s) en échec."))
 sys.exit(1 if echecs else 0)

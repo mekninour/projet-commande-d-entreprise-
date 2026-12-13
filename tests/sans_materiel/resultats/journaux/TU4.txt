@@ -1,0 +1,27 @@
+Trames partagées (exemples_trames.csv)
+  OK     exemple_officiel_v1_2
+  OK     normal_30min
+  OK     mesure_invalide_batt_inconnue
+  OK     bornes_hautes
+Scénarios relus par le codec S1
+  OK     batterie_faible (11 envois)
+  OK     capteur_muet (5 envois)
+  OK     doublon (11 envois)
+  OK     mesure_invalide (8 envois)
+  OK     montee (21 envois)
+  OK     montee_rapide (8 envois)
+  OK     normal (12 envois)
+  OK     pic (10 envois)
+  OK     retransmission_differee (16 envois)
+  OK     trame_perdue (20 envois)
+Pertes, coupures et renvois
+  OK     trame_perdue : 3 pertes isolées, jamais voisines, ni la 1re ni la dernière
+  OK     trame_perdue : même graine = mêmes pertes
+  OK     trame_perdue : autre graine = autres pertes
+  OK     trame_perdue --coupure 5 : 5 pertes d'affilée + 3 isolées
+  OK     doublon : la seq 4 revient après la seq 7, identique
+  OK     doublon : le renvoi arrive entre la seq 7 et la seq 8
+  OK     retransmission_differee : seq 5 à 7 perdues, puis renvoi des seq 4 à 7 après la seq 9
+  OK     retransmission_differee : la seq 10 garde son créneau habituel (9 × 30 min)
+
+22 réussi(s), 0 échec(s)

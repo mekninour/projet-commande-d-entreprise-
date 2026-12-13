@@ -27,7 +27,8 @@ PARAMETRES_DEFAUT = {
     "hysteresis_pct": 10.0,        # sortie d'alerte sous seuil × (1 - hysteresis_pct / 100)
     "temps_avant_seuil_min": 15.0, # alerte anticipée si le seuil sera atteint dans ce délai (0 = désactivé)
     "montee_rapide_mm_h": 200.0,   # au-dessus du seuil, alerte sans attendre la persistance (0 = désactivé)
-    "saut_max_mm": 1500,           # écart entre deux mesures jugé impossible : ignoré pour la vitesse (0 = désactivé)
+    "saut_max_mm": 1500,           # écart jugé impossible avec la dernière mesure crédible : mesure mise de côté (0 = désactivé)
+    "montee_rapide_confirmations": 1,  # mesures de suite en montée rapide avant l'alerte (2 = ignore un pic isolé, mais +1 période de retard)
     # Capteur muet : aucune trame depuis muet_facteur_next_min × next_min + muet_marge_min
     "muet_facteur_next_min": 2.0,  # nombre de trames manquées tolérées
     "muet_marge_min": 5.0,         # marge en plus (retard réseau, dérive de l'horloge du nœud)
@@ -138,11 +139,8 @@ def reconstruire_etat(node_id, seuil, params, avant=None, db_path=DB_SQLITE_PATH
 
     etat = None
     for water_mm, received_at, seq in reversed(lignes):
-        trame = {"water_mm": water_mm, "received_at": received_at}
-        temps_dep, vitesse, _ = calculer_temps_avant_depassement(trame, etat, seuil, params["saut_max_mm"])
-        alerte, _, compteur = est_alerte(etat, water_mm, seuil, temps_dep, vitesse, params)
-        etat = {"seq": seq, "water_mm": water_mm, "received_at": received_at,
-                "alert": alerte, "nb_consecutifs_seuil": compteur}
+        etat, _, _, _, _ = evaluer(etat, {"water_mm": water_mm, "received_at": received_at, "seq": seq},
+                                   seuil, params)
     return etat
 
 
@@ -180,6 +178,62 @@ def calculer_temps_avant_depassement(trame_act, trame_prec, seuil, saut_max_mm=0
     return round(temps_heures * 60.0, 1), vitesse_mm_h, tendance
 
 
+def condition_montee_rapide(hauteur, seuil, temps_depassement, vitesse, params):
+    """Vrai si cette mesure, seule, justifierait une alerte « montée rapide » :
+    au-dessus du seuil, montée d'au moins montee_rapide_mm_h ; sous le seuil, seuil atteint
+    dans moins de temps_avant_seuil_min au rythme actuel."""
+    p = params
+    if hauteur >= seuil:
+        return p["montee_rapide_mm_h"] > 0 and vitesse is not None and vitesse >= p["montee_rapide_mm_h"]
+    return (p["temps_avant_seuil_min"] > 0 and temps_depassement is not None
+            and temps_depassement <= p["temps_avant_seuil_min"])
+
+
+def est_suspecte(trame_prec, hauteur, saut_max_mm):
+    """Valeur aberrante (anomalie A1) : écart de plus de saut_max_mm avec la dernière mesure
+    crédible du capteur. Elle redevient crédible si deux mesures de suite concordent entre elles
+    (vrai changement de niveau, pas un pic) : la seconde est alors acceptée."""
+    if not saut_max_mm or not trame_prec:
+        return False
+    reference = trame_prec.get("ref_mm", trame_prec["water_mm"])
+    if abs(hauteur - reference) <= saut_max_mm:
+        return False
+    if trame_prec.get("suspecte") and abs(hauteur - trame_prec["water_mm"]) <= saut_max_mm:
+        return False
+    return True
+
+
+def evaluer(trame_prec, mesure, seuil, params):
+    """Évalue une mesure valide et renvoie (nouvel_etat, cause, tendance, vitesse, temps_dep).
+
+    nouvel_etat est l'état à garder en mémoire pour la mesure suivante. Une valeur suspecte
+    ne change ni l'état d'alerte ni les compteurs : elle est mise de côté."""
+    hauteur = mesure["water_mm"]
+    if est_suspecte(trame_prec, hauteur, params["saut_max_mm"]):
+        etat = dict(trame_prec)
+        etat.update({"seq": mesure.get("seq"), "water_mm": hauteur,
+                     "received_at": mesure["received_at"], "suspecte": True,
+                     "ref_mm": trame_prec.get("ref_mm", trame_prec["water_mm"]),
+                     "ref_received_at": trame_prec.get("ref_received_at", trame_prec["received_at"])})
+        cause = ("seuil" if trame_prec.get("alert") else None)
+        return etat, cause, "valeur_suspecte", None, None
+
+    # Vitesse calculée par rapport à la dernière mesure crédible (pas à une valeur mise de côté).
+    reference = None
+    if trame_prec:
+        reference = {"water_mm": trame_prec.get("ref_mm", trame_prec["water_mm"]),
+                     "received_at": trame_prec.get("ref_received_at", trame_prec["received_at"])}
+    temps_dep, vitesse, tendance = calculer_temps_avant_depassement(
+        mesure, reference, seuil, params["saut_max_mm"])
+    alerte, cause, compteur = est_alerte(trame_prec, hauteur, seuil, temps_dep, vitesse, params)
+    nb_rapide_prec = trame_prec.get("nb_montee_rapide", 0) if trame_prec else 0
+    nb_rapide = nb_rapide_prec + 1 if condition_montee_rapide(hauteur, seuil, temps_dep, vitesse, params) else 0
+    etat = {"seq": mesure.get("seq"), "water_mm": hauteur, "received_at": mesure["received_at"],
+            "alert": alerte, "nb_consecutifs_seuil": compteur, "nb_montee_rapide": nb_rapide,
+            "suspecte": False, "ref_mm": hauteur, "ref_received_at": mesure["received_at"]}
+    return etat, cause, tendance, vitesse, temps_dep
+
+
 def est_alerte(trame_prec, hauteur, seuil, temps_depassement, vitesse=None, params=None):
     """Évalue l'alerte : persistance au-dessus du seuil, hystérésis, montée rapide.
 
@@ -189,6 +243,10 @@ def est_alerte(trame_prec, hauteur, seuil, temps_depassement, vitesse=None, para
     seuil_hysteresis = seuil * (1.0 - p["hysteresis_pct"] / 100.0)
     
     etait_en_alerte = trame_prec["alert"] if trame_prec else False
+    # Montée rapide confirmée : la condition doit tenir sur montee_rapide_confirmations mesures
+    # de suite (un pic isolé ne déclenche plus d'alerte, anomalie A2).
+    nb_rapide_prec = trame_prec.get("nb_montee_rapide", 0) if trame_prec else 0
+    rapide_confirmee = nb_rapide_prec + 1 >= max(1, int(p.get("montee_rapide_confirmations", 1)))
     nb_consecutifs_precedent = trame_prec.get("nb_consecutifs_seuil", 0) if trame_prec else 0
     
     # 1. Gestion si on était déjà en alerte (Hystérésis)
@@ -202,14 +260,13 @@ def est_alerte(trame_prec, hauteur, seuil, temps_depassement, vitesse=None, para
         nouveau_nb = nb_consecutifs_precedent + 1
         if nouveau_nb >= max(1, p["persistance_mesures"]):
             return True, "seuil", nouveau_nb
-        if p["montee_rapide_mm_h"] > 0 and vitesse is not None and vitesse >= p["montee_rapide_mm_h"]:
+        if condition_montee_rapide(hauteur, seuil, temps_depassement, vitesse, p) and rapide_confirmee:
             return True, "montee_rapide", nouveau_nb
         else:
             return False, None, nouveau_nb
     else:
         # Remise à zéro du compteur consécutif si on redescend, sauf si montée rapide
-        if (p["temps_avant_seuil_min"] > 0 and temps_depassement is not None
-                and temps_depassement <= p["temps_avant_seuil_min"]):
+        if condition_montee_rapide(hauteur, seuil, temps_depassement, vitesse, p) and rapide_confirmee:
             return True, "montee_rapide", 0
         return False, None, 0
 
@@ -415,25 +472,19 @@ def on_message(client, userdata, msg):
                 return
             trame_prec = derniers_etats.get(node_id)
 
-            # 6. Calculs métier
-            temps_dep, vitesse, tendance = calculer_temps_avant_depassement(
-                mesure, trame_prec, seuil, params["saut_max_mm"])
-            
-            # 7. Évaluation de l'alerte (persistance, hystérésis, montée rapide : voir parametres_alerte.json)
-            alerte_active, cause, nouveau_compteur = est_alerte(
-                trame_prec, mesure["water_mm"], seuil, temps_dep, vitesse, params)
+            # 6. et 7. Valeur suspecte (A1), vitesse, alerte (persistance, hystérésis, montée rapide
+            #    confirmée : voir parametres_alerte.json)
+            nouvel_etat, cause, tendance, vitesse, temps_dep = evaluer(trame_prec, mesure, seuil, params)
+            alerte_active = nouvel_etat["alert"]
             etat = "alerte" if alerte_active else "normal"
             cause_json = "seuil" if cause == "hysteresis" else cause
-            
+            if tendance == "valeur_suspecte":
+                print(f"[SUSPECTE] Capteur {node_id} : {mesure['water_mm']} mm mis de côté "
+                      f"(écart > {params['saut_max_mm']} mm avec la dernière mesure crédible).")
+
             # 8. Sauvegarde en mémoire de l'état courant
-            derniers_etats[node_id] = {
-                "seq": seq_actuel,
-                "water_mm": mesure["water_mm"],
-                "received_at": mesure["received_at"],
-                "alert": alerte_active,
-                "nb_consecutifs_seuil": nouveau_compteur
-            }
-            
+            derniers_etats[node_id] = nouvel_etat
+
         # 9. Publication MQTT
         payload_json = construit_json(
             node_id=node_id,

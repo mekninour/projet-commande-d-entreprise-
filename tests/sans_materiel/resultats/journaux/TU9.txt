@@ -1,0 +1,10 @@
+  OK     coût d'une mesure : 0.0136 (L1 : 0.0136)
+  OK     coût d'une trame SF7 : 0.0655 (L1 : 0.0655)
+  OK     coût d'une trame SF10 : 0.0878 (L1 : 0.0879)
+  OK     coût d'une trame SF12 : 0.1563 (L1 : 0.1563)
+  OK     charge fixe par jour : 7.1560 (L1 : 7.15)
+  OK     contrat SF7, mAh par jour : 10.9529 (L1 : 10.95)
+  OK     contrat SF12, mAh par jour : 15.3108 (L1 : 15.31)
+  OK     contrat SF12, autonomie (jours) : 313.5034 (L1 : 314)
+
+8 réussi(s), 0 échec(s)

@@ -1,0 +1,17 @@
+test_attend_l_accuse_sans_republier (__main__.Envoi.test_attend_l_accuse_sans_republier) ... ok
+test_au_retour_tout_part_dans_l_ordre_une_fois (__main__.Envoi.test_au_retour_tout_part_dans_l_ordre_une_fois) ... ok
+test_marque_envoyee_avec_l_heure (__main__.Envoi.test_marque_envoyee_avec_l_heure) ... ok
+test_rien_sans_connexion (__main__.Envoi.test_rien_sans_connexion) ... ok
+test_alerte_retenue_rejouee_pas_de_doublon (__main__.File.test_alerte_retenue_rejouee_pas_de_doublon) ... ok
+test_file_et_etat_gardes_au_redemarrage (__main__.File.test_file_et_etat_gardes_au_redemarrage) ... ok
+test_noeuds_separes (__main__.File.test_noeuds_separes) ... ok
+test_suite_d_alertes (__main__.File.test_suite_d_alertes) ... ok
+test_alerte_sous_le_seuil (__main__.Format.test_alerte_sous_le_seuil) ... ok
+test_declenchement (__main__.Format.test_declenchement) ... ok
+test_mesure_d_une_autre_heure_ignoree (__main__.Format.test_mesure_d_une_autre_heure_ignoree) ... ok
+test_transitions (__main__.Format.test_transitions) ... ok
+
+----------------------------------------------------------------------
+Ran 12 tests in 0.092s
+
+OK

@@ -1,0 +1,14 @@
+RETABLI 2026-12-09T20:47:22Z
+default via 10.60.247.122 dev wlan0 proto dhcp src 10.60.247.99 metric 600 
+2 packets transmitted, 2 received, 0% packet loss, time 1001ms
+rtt min/avg/max/mdev = 25.937/27.484/29.031/1.547 ms
+HTTP 200
+System clock synchronized: yes
+nodered Up 4 hours (healthy)
+moteur-alerte Up 13 days
+lora-forwarder-udp-packet-forwarder-1 Up 13 days
+chirpstack-docker-chirpstack-gateway-bridge-1 Up 13 days
+chirpstack-docker-chirpstack-1 Up 13 days
+chirpstack-docker-postgres-1 Up 13 days
+chirpstack-docker-mosquitto-1 Up 13 days
+chirpstack-docker-redis-1 Up 13 days

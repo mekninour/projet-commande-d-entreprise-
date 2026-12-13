@@ -48,10 +48,10 @@ t_s;date_utc;hauteur_mm
 | `scenario_08_Y460402201.csv` | 2026-11-09 → 2026-11-15 | 1 729 | 196 | 1 008 | 0 | 108 : 696 mm |
 | `scenario_09_Y931000101.csv` | 2026-11-03 → 2026-11-09 | 1 729 | 555 | 2 068 | 0 | 109 : 1 055 mm |
 | `scenario_10_K138301001.csv` | 2026-11-18 → 2026-11-26 09:00 | 2 413 | 484 | 1 780 | 0 | 110 : 984 mm |
-| `scenario_11_V362000101.csv` | 2026-11-12 → 2026-11-18 23:50 | 2 015 | 70 | 4 503 | 39 | 111 : 570 mm. **Seul vrai scénario avec des trous** (39 mesures invalides) |
+| `scenario_11_V362000101.csv` | 2026-11-12 → 2026-11-18 23:50 | 2 015 | 70 | 4 503 | 39 | 111 : 570 mm. **Capteur défaillant, pas une vraie crue** : la hauteur saute sans cesse entre environ 70 et 4 500 mm, avec 39 mesures invalides. Sert de test « capteur défaillant » (fausses alertes) |
 | `preparer_scenarios.py` | outil de téléchargement, nettoyage et validation | | | | | |
 
-Les scénarios 01 à 11 sont de vrais épisodes de crue Vigicrues (Hub'Eau, grandeur H, pas de 5 min), désignés par le code de la station. Les commandes de téléchargement et de nettoyage sont ci-dessous ; les scénarios 06 à 11 ont été ajoutés après les cinq premiers (novembre 2026).
+Les scénarios 01 à 10 sont de vrais épisodes de crue Vigicrues ; le scénario 11 vient aussi de Vigicrues, mais d'un capteur défaillant (Hub'Eau, grandeur H, pas de 5 min), désignés par le code de la station. Les commandes de téléchargement et de nettoyage sont ci-dessous ; les scénarios 06 à 11 ont été ajoutés après les cinq premiers (novembre 2026).
 
 **Seuils.** Faute de seuil officiel par station, le banc PC et `seuils.csv` prennent le même seuil de démonstration : **plus basse hauteur du scénario + 500 mm**. Ce n'est pas une référence hydrologique : OPALimpact fixera les vrais seuils par site (voir `plateforme/config/PARAMETRES.md`). Les `node_id` 101 à 111 servent à rejouer un scénario sur la chaîne réelle avec son seuil ; les `node_id` 1 à 9 restent ceux de l'injecteur et des tests (300 mm).
 

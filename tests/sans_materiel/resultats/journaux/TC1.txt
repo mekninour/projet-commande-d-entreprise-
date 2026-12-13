@@ -1,0 +1,20 @@
+Chaîne complète sur PC, passage du 13/12/2026
+  OK     C1 normal (nœud 1) : aucune alerte
+  OK     C2 montée lente (nœud 2) : une alerte « seuil », puis retour à la normale
+  OK     C3 montée rapide (nœud 3) : alerte anticipée « montee_rapide » avant le seuil
+  OK     C4 pic isolé (nœud 4) : une alerte isolée (comportement documenté de l'injecteur)
+  OK     C5 trames perdues (nœud 5) : 3 événements trames_perdues
+  OK     C6 doublon (nœud 6) : 1 doublon en retard, écarté
+  OK     C7 mesure invalide (nœud 8) : mesure invalide transmise, aucune alerte
+  OK     C8 retransmission (nœud 9, format ChirpStack) : 3 perdues, 1 doublon en retard, 3 trames en retard
+  OK     C9 stockage S3 : toutes les mesures publiées sont en base
+  OK     C10 stockage S3 : les événements sont en base
+  OK     C11 export OPAL : alerte TRIGGERED puis RESOLVED pour la montée (nœud 2)
+  OK     C12 export OPAL : alerte anticipée transmise (nœud 3)
+  OK     C13 export OPAL : rien pour les nœuds sans alerte (1, 5, 6, 8, 9)
+  OK     C14 export OPAL : identifiants d'alerte uniques
+
+  (bus : 108 mesures, 9 événements, 106 états d'alerte ; OPAL : 19 message(s) ; base : 108 mesures)
+
+14 réussi(s), 0 échec(s)
+  OK     C15 coupure OPAL : 5 alerte(s) gardée(s) puis renvoyée(s), file vide

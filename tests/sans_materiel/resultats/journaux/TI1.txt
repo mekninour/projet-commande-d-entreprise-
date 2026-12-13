@@ -1,0 +1,24 @@
+  OK     m2_01_defaut.csv
+  OK     m2_01_s4-regle.csv
+  OK     m2_02_defaut.csv
+  OK     m2_02_s4-regle.csv
+  OK     m2_03_defaut.csv
+  OK     m2_03_s4-regle.csv
+  OK     m2_04_defaut.csv
+  OK     m2_04_s4-regle.csv
+  OK     m2_05_defaut.csv
+  OK     m2_05_s4-regle.csv
+  OK     m2_06_defaut.csv
+  OK     m2_06_s4-regle.csv
+  OK     m2_07_defaut.csv
+  OK     m2_07_s4-regle.csv
+  OK     m2_08_defaut.csv
+  OK     m2_08_s4-regle.csv
+  OK     m2_09_defaut.csv
+  OK     m2_09_s4-regle.csv
+  OK     m2_10_defaut.csv
+  OK     m2_10_s4-regle.csv
+  OK     m2_11_defaut.csv
+  OK     m2_11_s4-regle.csv
+
+Campagne reproduite à l'identique.

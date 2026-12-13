@@ -5,7 +5,7 @@
 // (en événement trame_en_retard ou en mesure) et AUCUNE ancienne mesure n'est prise pour actuelle.
 // Reprend le principe de emulateur/essai_r4/tester_pc.sh (07/12).
 // Option --bit-rattrapage : simule un nœud qui lève le bit 5 (0x20, contrat v1.3) sur les trames
-// rattrapées, ce que banc_r3 ne fait pas encore (piste de correction).
+// rattrapées. Depuis la correction A7, banc_r3 lève ce bit lui-même : l'option ne change plus rien.
 // Lancer depuis la racine du dépôt, après `make -C emulateur` :
 //   node tests/sans_materiel/test_r4_noeud_s2.js [--bit-rattrapage]
 const fs = require("fs");

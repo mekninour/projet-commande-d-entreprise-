@@ -1,10 +1,10 @@
 OK    sans fichier : valeurs par défaut
-[CONFIG] /tmp/tmpir8d9y_v/parametres_alerte.json : valeur « abc » invalide pour hysteresis_pct, ignorée.
+[CONFIG] /tmp/tmp61a0bw6j/parametres_alerte.json : valeur « abc » invalide pour hysteresis_pct, ignorée.
 OK    JSON : persistance 3 prise en compte
 OK    JSON : valeur invalide ignorée
-[CONFIG] /tmp/tmpir8d9y_v/parametres_alerte.json : valeur « abc » invalide pour hysteresis_pct, ignorée.
+[CONFIG] /tmp/tmp61a0bw6j/parametres_alerte.json : valeur « abc » invalide pour hysteresis_pct, ignorée.
 OK    CSV : colonne vide = réglage commun
-[CONFIG] /tmp/tmpir8d9y_v/parametres_alerte.json : valeur « abc » invalide pour hysteresis_pct, ignorée.
+[CONFIG] /tmp/tmp61a0bw6j/parametres_alerte.json : valeur « abc » invalide pour hysteresis_pct, ignorée.
 OK    CSV : colonne remplie = réglage du capteur
 OK    compatibilité : requete_site_et_seuil
 OK    persistance 3 : alerte à la 3e mesure seulement
@@ -17,5 +17,11 @@ OK    seuil atteint dans 10 min ≤ 15 : alerte anticipée
 OK    anticipation désactivée (0)
 OK    saut de 2 m > 1,5 m : ni vitesse ni anticipation
 OK    montée normale : vitesse 200 mm/h
+OK    A1 : 4470 puis 2328 mm entre deux mesures à 18 cm : aucune alerte
+OK    A1 : vrai saut de niveau confirmé par 2 mesures concordantes : alerte quand même
+OK    A1 : crue normale (pas de saut) : alerte
+OK    A2, confirmations = 1 (défaut) : le pic isolé déclenche « montée rapide »
+OK    A2, confirmations = 2 : le pic isolé ne déclenche rien
+OK    A2, confirmations = 2 : une vraie montée rapide déclenche quand même
 
 Tous les tests passent.

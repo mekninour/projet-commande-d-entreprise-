@@ -16,7 +16,7 @@ Ce cahier rassemble **tous les tests du projet, réussis et échoués**, avec le
 | Chaîne complète sur PC (15 contrôles) | 15 | 0 | 0 |
 | Essais sur matériel | 5 | 0 | voir §4 |
 
-**À retenir** : la chaîne fonctionne de bout en bout ; le gain est mesuré et reproductible ; trois défauts sont identifiés et documentés : **R3 n'est pas validé de bout en bout** (après une coupure radio, une partie des mesures rattrapées est prise pour des mesures actuelles) ; fausse alerte du moteur sur deux valeurs aberrantes consécutives ; alerte critique envoyée à OPAL sur un pic isolé de moins de 1,5 m.
+**À retenir** : la chaîne fonctionne de bout en bout ; le gain est mesuré et reproductible. Les tests du 13/12 ont révélé trois défauts. Deux sont corrigés et vérifiés sur PC le jour même : des mesures rattrapées après une coupure radio prises pour des mesures actuelles (A7), et une fausse alerte du moteur sur deux valeurs aberrantes consécutives (A1). Le troisième, une alerte critique envoyée à OPAL sur un pic isolé (A2), est devenu réglable, mais le comportement par défaut ne change pas. La correction A7 reste à valider sur la carte (§4, M4).
 
 ## 2. Tests sans matériel
 

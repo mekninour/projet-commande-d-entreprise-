@@ -29,3 +29,7 @@ En LoRaWAN Classe A, le nœud capteur est par défaut endormi et n'ouvre des fen
 * **Retenir le principe dans le contrat v1.3 comme fonction optionnelle / pilotée par besoin**, avec un comportement strictement non bloquant en l'absence de trame descendante.
 * **Prioriser d'abord la stabilisation de la liaison LoRaWAN et du rattrapage R3** (et la cohérence du mode radio côté Brest) avant d'ajouter de la complexité firmware sur le traitement des *downlinks* et la persistance locale.
 * **Limiter les mises à jour de seuils à des cas ciblés** (ajustement saisonnier ou paramétrage fin d'une station) plutôt qu'à un pilotage haute fréquence, en réservant la logique d'alerte complexe et multi-critères côté serveur à Rennes.
+
+## 6. Réalisation (décembre 2026)
+
+Le principe ci-dessus est réalisé côté Rennes, pour l'émulateur LoPy4 et la plateforme : lecture du message sur le LoPy4, enregistrement du seuil en mémoire non volatile, page Node-RED pour saisir le seuil et suivre l'accusé de ChirpStack. Détails, choix à valider par Brest et essais restant à faire sur le matériel : [`emulateur/r6_seuil_distance/README.md`](../emulateur/r6_seuil_distance/README.md).

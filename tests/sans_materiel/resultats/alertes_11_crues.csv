@@ -39,7 +39,7 @@ scenario,mode,trames,retard_alerte_moteur_min,cause,entrees_alerte,resultat
 10,fixe 30 min,403,-5,montee_rapide,1,réussi
 10,S4 (L1),473,-5,montee_rapide,1,réussi
 10,S4 réglé,233,30,seuil,1,réussi
-11,naïf,1976,,seuil,2,échoué: 2 fausse(s) alerte(s)
+11,naïf,1976,,,0,réussi
 11,fixe 30 min,330,,,0,réussi
 11,S4 (L1),165,,,0,réussi
-11,S4 réglé,137,,seuil,2,échoué: 2 fausse(s) alerte(s)
+11,S4 réglé,137,,,0,réussi

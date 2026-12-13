@@ -38,9 +38,9 @@
   OK     crue 10 fixe 30 min :  403 trames, 1re alerte -5 min / franchissement (montee_rapide), 1 entrée(s) en alerte
   OK     crue 10 S4 (L1)     :  473 trames, 1re alerte -5 min / franchissement (montee_rapide), 1 entrée(s) en alerte
   OK     crue 10 S4 réglé    :  233 trames, 1re alerte +30 min / franchissement (seuil), 1 entrée(s) en alerte
-  ÉCHEC  crue 11 naïf        : 1976 trames, 1re alerte à t+31.9 h (seuil), 2 entrée(s) en alerte  <- 2 fausse(s) alerte(s)
+  OK     crue 11 naïf        : 1976 trames, aucune alerte
   OK     crue 11 fixe 30 min :  330 trames, aucune alerte
   OK     crue 11 S4 (L1)     :  165 trames, aucune alerte
-  ÉCHEC  crue 11 S4 réglé    :  137 trames, 1re alerte à t+31.9 h (seuil), 2 entrée(s) en alerte  <- 2 fausse(s) alerte(s)
+  OK     crue 11 S4 réglé    :  137 trames, aucune alerte
 
-42 réussi(s), 2 échec(s)
+44 réussi(s), 0 échec(s)

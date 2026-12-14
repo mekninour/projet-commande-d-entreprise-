@@ -21,7 +21,7 @@ import socket, time, struct, ubinascii
 import secrets
 
 # ---------------- CONFIG ----------------
-NODE_ID = 1                   # la carte du banc (seuils.csv : LOPY4-BANC)
+NODE_ID = 1                   # la carte du banc (seuils.csv : Carte LoPy4 du banc)
 SEUIL_MM = 300                # bit 0 de status (seuil capteur)
 PERIODE_S = 60                # une mesure par minute pour l'essai ; >= 6,2 s en SF7
 PAUSE_RATTRAPAGE_S = 10       # entre la trame actuelle et la trame rattrapée

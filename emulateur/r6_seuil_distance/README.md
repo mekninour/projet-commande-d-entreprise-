@@ -63,7 +63,7 @@ Le flux a aussi été chargé dans un Node-RED 4 avec Dashboard 2 et un broker M
 
 **Node-RED (Pi)** : menu ☰ → *Importer* → choisir `plateforme/flows/r6_seuil_capteur.json` → *Importer* → **Deploy**. Le flux réutilise le broker « Mosquitto local » et le tableau de bord « PCE 92 » déjà installés par `tout-opal.json` ; il ajoute un onglet et une page, sans rien modifier d'autre. La page est `http://<IP du Pi>:1880/dashboard/seuil-capteur`. Après un redémarrage de Node-RED, la liste des capteurs se remplit à leur trame suivante.
 
-**LoPy4** : copier dans `/flash` : `main_r6.py` (renommé `main.py`), `config_seuil.py`, `extrait_08.csv` et `secrets.py` (APP_EUI, APP_KEY, jamais dans Git). Le nœud émet sous `node_id` 1, celui de la carte du banc dans `seuils.csv` (`LOPY4-BANC`).
+**LoPy4** : copier dans `/flash` : `main_r6.py` (renommé `main.py`), `config_seuil.py`, `extrait_08.csv` et `secrets.py` (APP_EUI, APP_KEY, jamais dans Git). Le nœud émet sous `node_id` 1, celui de la carte du banc dans `seuils.csv` (« Carte LoPy4 du banc »).
 
 ## Reste à tester sur le vrai matériel
 

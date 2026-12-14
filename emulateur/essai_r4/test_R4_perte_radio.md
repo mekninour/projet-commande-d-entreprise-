@@ -15,7 +15,7 @@ Le firmware ne rattrape en plus qu'après une trame actuelle acquittée.
 
 ## Test sur matériel, avec le LoPy4 (recommandé)
 **Matériel** : Pi + RAK, LoPy4 sur sa carte d'extension, **antennes branchées**, plateforme installée.
-**Programme** : [`lopy4/main_r4.py`](lopy4/main_r4.py), `node_id` 1, celui de la carte du banc dans `seuils.csv` (`LOPY4-BANC`). C'est la chaîne LoPy4 déjà validée par R2 et R5.
+**Programme** : [`lopy4/main_r4.py`](lopy4/main_r4.py), `node_id` 1, celui de la carte du banc dans `seuils.csv` (« Carte LoPy4 du banc »). C'est la chaîne LoPy4 déjà validée par R2 et R5.
 Trames confirmées : sans acquittement, la mesure part dans le tampon ; après une trame actuelle acquittée, une ancienne mesure est renvoyée par minute, avec son `seq` d'origine et le bit 0x20.
 Testé sur PC avec une radio simulée (`python3 lopy4/test_main_r4_simule.py`, aussi dans `tests/sans_materiel/lancer_tests.sh`, TU11) : 10 trames perdues, 10 rattrapées dans l'ordre. **L'acquittement réel n'a jamais été essayé sur la carte** : vérifier dès les premières lignes que `ACQUITTE` s'affiche.
 

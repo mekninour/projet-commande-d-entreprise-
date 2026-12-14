@@ -67,7 +67,7 @@ def verifier(nom, cond):
     print(('  OK     ' if cond else '  ÉCHEC  ') + nom)
 
 trames = [struct.unpack('>HHBHBB3s', t) for t in envoyees]
-verifier('trames de 12 octets, node_id 60', all(len(t) == 12 for t in envoyees) and all(t[0] == 60 for t in trames))
+verifier('trames de 12 octets, node_id 1', all(len(t) == 12 for t in envoyees) and all(t[0] == 1 for t in trames))
 verifier('seq continu 1..41', [t[3] for t in trames] == list(range(1, 42)))
 h = [t[1] for t in trames]; b0 = [t[4] & 1 for t in trames]
 verifier('avant : seuil défaut 800, bit 0 = (h >= 800)', all(b0[i] == (h[i] >= 800) for i in range(10)))

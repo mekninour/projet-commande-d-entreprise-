@@ -1,0 +1,19 @@
+exec(open('/flash/main_r6.py').read())
+join en cours...
+join en cours...
+demarrage;seuil_mm=800;enregistre=None
+trame;seq=1;h=271;seuil=800;bit0=0
+trame;seq=2;h=269;seuil=800;bit0=0
+trame;seq=3;h=268;seuil=800;bit0=0
+trame;seq=4;h=266;seuil=800;bit0=0
+trame;seq=5;h=267;seuil=800;bit0=0
+descendant;port=10;01012c01;seuil;300;immediat
+trame;seq=6;h=266;seuil=300;bit0=0
+trame;seq=7;h=268;seuil=300;bit0=0
+trame;seq=8;h=274;seuil=300;bit0=0
+trame;seq=9;h=281;seuil=300;bit0=0
+trame;seq=10;h=286;seuil=300;bit0=0
+trame;seq=11;h=296;seuil=300;bit0=0
+trame;seq=12;h=305;seuil=300;bit0=1
+trame;seq=13;h=315;seuil=300;bit0=1
+trame;seq=14;h=337;seuil=300;bit0=1

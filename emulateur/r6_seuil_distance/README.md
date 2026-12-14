@@ -67,6 +67,8 @@ Le flux a aussi été chargé dans un Node-RED 4 avec Dashboard 2 et un broker M
 
 ## Reste à tester sur le vrai matériel
 
+**Fait le 14/12/2026 : les 6 essais sont réussis.** Résultats et preuves : [`essai_materiel/`](essai_materiel/README.md).
+
 Rien de ce qui suit n'a pu être essayé sans la carte et la passerelle :
 
 | # | Essai | Résultat attendu |

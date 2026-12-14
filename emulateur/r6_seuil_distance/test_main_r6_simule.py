@@ -10,6 +10,7 @@ sys.path.insert(0, FW)
 tmp = tempfile.mkdtemp()
 
 envoyees, descendants = [], {}      # descendants : n° d'envoi -> (octets, port)
+ports = []                          # fPort choisi par bind()
 
 
 class Arret(Exception):
@@ -19,6 +20,7 @@ class Arret(Exception):
 class FauxSocket:
     def setsockopt(self, *a): pass
     def setblocking(self, b): pass
+    def bind(self, port): ports.append(port)
     def send(self, octets):
         envoyees.append(bytes(octets))
         if len(envoyees) > 40:
@@ -68,6 +70,7 @@ def verifier(nom, cond):
 
 trames = [struct.unpack('>HHBHBB3s', t) for t in envoyees]
 verifier('trames de 12 octets, node_id 60', all(len(t) == 12 for t in envoyees) and all(t[0] == 60 for t in trames))
+verifier('uplink sur fPort 1 (contrat v1.5)', ports == [1])
 verifier('seq continu 1..41', [t[3] for t in trames] == list(range(1, 42)))
 h = [t[1] for t in trames]; b0 = [t[4] & 1 for t in trames]
 verifier('avant : seuil défaut 800, bit 0 = (h >= 800)', all(b0[i] == (h[i] >= 800) for i in range(10)))

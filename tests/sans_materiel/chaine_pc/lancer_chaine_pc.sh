@@ -35,6 +35,8 @@ module.exports = { flowFile: 'flows.json', uiPort: 1880, credentialSecret: false
 JSEOF
 cp "$RACINE/plateforme/pi-nodered/moteur/moteur_alerte.py" "$W/moteur/"
 cp "$RACINE/plateforme/pi-nodered/moteur/plateforme/config/"* "$W/moteur/plateforme/config/"
+# Capteurs fictifs 1 à 9 de l'injecteur (seuil 300 mm) : seuils propres au test, pas ceux du Pi.
+cp "$RACINE/tests/sans_materiel/chaine_pc/seuils_test.csv" "$W/moteur/plateforme/config/seuils.csv"
 
 mosquitto -p 1883 > "$W/mosquitto.log" 2>&1 & PIDS="$PIDS $!"
 sleep 1

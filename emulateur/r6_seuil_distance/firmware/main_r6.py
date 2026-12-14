@@ -20,7 +20,7 @@ import secrets
 import config_seuil as C
 
 # ---------------- CONFIG ----------------
-NODE_ID = 60
+NODE_ID = 1                         # la carte du banc (seuils.csv : Carte LoPy4 du banc)
 EXTRAIT = '/flash/extrait_08.csv'   # t_s;date_utc;hauteur_mm (rejoué en boucle)
 SEUIL_DEFAUT_MM = 800               # utilisé tant qu'aucun seuil n'a été reçu
 PERIODE_CALME_S = 30                # cadence accélérée pour la démo (réel : 60 min)

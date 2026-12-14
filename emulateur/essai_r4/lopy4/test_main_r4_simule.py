@@ -80,8 +80,8 @@ actuelles = [(x, a) for x, a in t if not x[4] & 0x40]
 rattrapees = [(x, a) for x, a in t if x[4] & 0x40]
 perdues = [x[3] for x, a in actuelles if not a]
 recues_r = [x[3] for x, a in rattrapees if a]
-verifier('trames de 12 octets, node_id 78, octets 9-11 à 0',
-         all(len(o) == 12 and o[9:] == b'\x00\x00\x00' for o, a in envoyees) and all(x[0] == 78 for x, a in t))
+verifier('trames de 12 octets, node_id 1, octets 9-11 à 0',
+         all(len(o) == 12 and o[9:] == b'\x00\x00\x00' for o, a in envoyees) and all(x[0] == 1 for x, a in t))
 verifier('seq des trames actuelles continu', [x[3] for x, a in actuelles] == list(range(1, len(actuelles) + 1)))
 verifier('mesures perdues pendant la coupure : %d' % len(perdues), len(perdues) >= 5)
 verifier('toutes rattrapées, dans l\'ordre, avec leur seq d\'origine', recues_r == perdues)

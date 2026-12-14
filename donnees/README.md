@@ -53,7 +53,7 @@ t_s;date_utc;hauteur_mm
 
 Les scénarios 01 à 10 sont de vrais épisodes de crue Vigicrues ; le scénario 11 vient aussi de Vigicrues, mais d'un capteur défaillant (Hub'Eau, grandeur H, pas de 5 min), désignés par le code de la station. Les commandes de téléchargement et de nettoyage sont ci-dessous ; les scénarios 06 à 11 ont été ajoutés après les cinq premiers (novembre 2026).
 
-**Seuils.** Faute de seuil officiel par station, le banc PC et `seuils.csv` prennent le même seuil de démonstration : **plus basse hauteur du scénario + 500 mm**. Ce n'est pas une référence hydrologique : OPALimpact fixera les vrais seuils par site (voir `plateforme/config/PARAMETRES.md`). Les `node_id` 101 à 111 servent à rejouer un scénario sur la chaîne réelle avec son seuil ; les `node_id` 1 à 9 restent ceux de l'injecteur et des tests (300 mm).
+**Seuils.** Faute de seuil officiel par station, le banc PC et `seuils.csv` prennent le même seuil de démonstration : **plus basse hauteur du scénario + 500 mm**. Ce n'est pas une référence hydrologique : OPALimpact fixera les vrais seuils par site (voir `plateforme/config/PARAMETRES.md`). Les `node_id` 101 à 111 servent à rejouer un scénario sur la chaîne réelle avec son seuil ; le `node_id` 1 est la carte du banc (« Carte LoPy4 du banc »). Les capteurs fictifs 1 à 9 de l'injecteur (300 mm) n'ont plus de ligne dans `seuils.csv` : le test de la chaîne sur PC utilise son propre fichier, `tests/sans_materiel/chaine_pc/seuils_test.csv`.
 
 ## Produire les scénarios 01 à 05 (commande d'origine)
 

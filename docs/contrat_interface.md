@@ -1,96 +1,71 @@
-# Contrat d'interface — trame capteur et downlink (sous-projets A et B)
+# Contrat d'interface v1.5 — trame capteur et message descendant (sous-projets A et B)
 
-Transcription de la **proposition v1.3 (novembre 2026)** du contrat d'interface entre le nœud capteur (Brest, sous-projet A) et la chaîne de collecte et supervision (Rennes, sous-projet B). **Le PDF fait foi :** [Contrat_d_interface_v1_3.pdf](Contrat_d_interface_v1_3.pdf). Les points que le contrat ne tranche pas sont listés à part, en fin de document, sans modifier la spécification.
+**Version 1.5 du 13/12/2026.** Elle reprend la **v1.4 de Brest** ([OPALNODE_Contrat_Interface_v1.4.pdf](OPALNODE_Contrat_Interface_v1.4.pdf), 07/12/2026) pour tout ce que produit le nœud capteur. Elle ajoute deux **extensions de Rennes**, que le nœud de Brest peut ignorer : le bit de rattrapage (`0x40`) et le message descendant de configuration (fPort 10). Validée par l'équipe de Rennes ; **signature de Brest à obtenir**. La v1.3 précédente reste lisible : [Contrat_d_interface_v1_3.pdf](Contrat_d_interface_v1_3.pdf).
 
-## Principe
+**Ce qui a changé depuis la v1.3** : batterie en pas de 10 mV depuis 1,70 V ; bits d'état de Brest (`0x08` mode éco, `0x10` trame groupée, `0x20` défaut radio, `0x80` défaut SD) ; rattrapage déplacé de `0x20` à `0x40` ; trame groupée du mode éco (4 relevés, saut de `seq` de 4) ; `next_min` = délai de réveil ; uplink sur fPort 1.
 
-Le nœud capteur (Brest) **encode** la trame. La chaîne de collecte (Rennes) la **décode** et développe un **émulateur de nœud** qui génère des trames conformes. La charge utile uplink reste fixe à 12 octets, comme en v1.2.
+**Où c'est codé chez Rennes** : décodeur `trame/decodeur/codec.js` ; réception et contrôle du `seq` `plateforme/flows/s2_reception.json` ; capteur muet `plateforme/config/moteur_alerte.py` ; tampon de rattrapage `emulateur/include/rattrapage_r3.h` ; programmes LoPy4 `emulateur/`.
 
-## Évolutions depuis la v1.2
+## 1 Transport
 
-- **LoRaWAN privé** : nœud en classe A, passerelle, serveur réseau ChirpStack, broker MQTT et Node-RED côté Rennes, à la place du LoRa point à point brut. L'intégrité, l'authentification et le chiffrement sont assurés par LoRaWAN, et les fenêtres d'écoute RX1/RX2 permettent de modifier les seuils à distance (tâche R6).
-- **Deux niveaux de seuil** :
-  - **seuil capteur** (embarqué) : accélère la cadence d'émission du nœud quand le niveau l'atteint ou le dépasse ;
-  - **seuil serveur** (Rennes) : évalué par la plateforme pour déclencher et qualifier les alertes de crue (historique, tendance, persistance, règles par station).
-- **Conservation locale et rattrapage étalé (tâche R3)** : si la radio est indisponible, les trames sont gardées dans un tampon côté nœud, puis réémises de façon étalée au retour de la liaison.
-- **Absence de downlink** : ne bloque rien. Sans trame descendante, le nœud garde sa configuration et continue son cycle normal.
+LoRaWAN 1.0.4, classe A, OTAA, EU868. Uplink sur **fPort 1**, 12 octets big-endian, CRC radio actif. Downlink de configuration sur **fPort 10** (extension, §2.6). Aucune erreur sans downlink.
 
-## Liaison radio
+## 2 Trame montante (12 octets) : v1.4 inchangée
 
-- Topologie : nœud LoRaWAN classe A → passerelle → ChirpStack → chaîne de collecte (Rennes). Le point à point reste limité aux tests ou à un repli ponctuel, et ne fournit pas les fenêtres fPort / RX1-RX2 du downlink.
-- Charge utile uplink : 12 octets fixes, big-endian (octet de poids fort en premier).
-- Duty cycle : réglementation européenne, bande ISM 863-870 MHz, 1 % de temps d'antenne selon le SF et le temps d'émission.
-- Après un uplink, si rien n'est reçu pendant les fenêtres d'écoute, aucune erreur bloquante n'est levée.
-
-## Format de la trame uplink (12 octets, big-endian)
-
-| Champ | Octets | Taille | Type | Description |
-|---|---|---|---|---|
-| `node_id` | 0–1 | 2 o | uint16 | Identifiant unique du nœud (1–65535). **0 interdit et rejeté** |
-| `water_mm` | 2–3 | 2 o | uint16 | Hauteur d'eau en mm : `max(0, D_sol − d_mesurée)`. `0xFFFF` = mesure invalide |
-| `batt_5mv` | 4 | 1 o | uint8 | Tension batterie : `V = 2,50 + n × 0,005` (2,50 V à 3,77 V). `0xFF` = inconnue |
-| `seq` | 5–6 | 2 o | uint16 | Compteur incrémental modulo 65536 |
-| `status` | 7 | 1 o | uint8 | Champ de bits d'état (voir plus bas) |
-| `next_min` | 8 | 1 o | uint8 | Durée estimée en minutes avant le prochain envoi (1–254). `0xFF` = inconnue |
-| `reserved` | 9–11 | 3 o | uint8[3] | Émis à `0x00` par défaut, ignorés en réception (voir options A et B) |
-
-```
-octet :   0    1  |  2    3  |    4     |  5    6  |   7    |    8     |  9  10  11
-champ :  node_id  | water_mm | batt_5mv |   seq    | status | next_min |  reserved
-```
-
-## Octet `status` (octet 7)
-
-| Bit | Masque | Nom | Signification |
+| Champ | Octets | Type | Règle |
 |---|---|---|---|
-| 0 | `0x01` | `seuil_capteur_actif` | La hauteur atteint ou dépasse le **seuil capteur** embarqué (cadence d'émission accélérée) |
-| 1 | `0x02` | `defaut_capteur` | Le capteur ne répond pas ou renvoie une valeur invalide (optionnel selon l'implémentation ESP32 ; les valeurs aberrantes filtrées localement ne déclenchent pas d'émission) |
-| 2 | `0x04` | `mode_eco` | Nœud en basse consommation (ex. tension < 3,00 V ; optionnel) |
-| 3 | `0x08` | `batterie_faible` | Tension sous le seuil de batterie faible (ex. < 3,20 V avec hystérésis ; optionnel) |
-| 4 | `0x10` | `mesure_invalide` | La mesure courante vaut `0xFFFF` (notamment capteur muet prolongé) |
-| 5 | `0x20` | `rattrapage` | Trame issue du tampon de rattrapage différé (R3) : l'ordre d'arrivée peut être décalé, et `next_min` reflète la cadence courante du nœud |
-| 6–7 | `0x40`, `0x80` | réservés | Émis à 0 en v1.3 |
+| `node_id` | 0-1 | uint16 | 1 à 65535 ; 0 rejeté |
+| `water_mm` | 2-3 | uint16 | hauteur au-dessus du sol en mm ; `0xFFFF` = invalide |
+| `batt_10mv` | 4 | uint8 | V = 1,70 + n × 0,010 (1,70 à 4,25 V) ; `0xFF` = inconnue, pas « vide » |
+| `seq` | 5-6 | uint16 | +1 par relevé journalisé ; saut de 4 normal en trame groupée |
+| `status` | 7 | uint8 | §2.3 |
+| `next_min` | 8 | uint8 | délai de réveil (1 à 254 min) ; `0xFF` = indisponible |
+| `reserved` | 9-11 | 3 octets | §2.4 |
 
-**Seuil capteur et seuil serveur** : le bit 0 dit seulement que le nœud est passé en régime actif. L'alerte de crue est décidée **côté Rennes** par le moteur d'alerte, sur les données reçues (cohérence, tendance, règles par site).
+## 3 Octet `status` (masques, chaque bit indépendant)
 
-## Octets réservés 9–11 : deux options proposées à Brest
-
-Par défaut, les octets 9 à 11 restent à `0x00` et sont ignorés en réception (compatibilité avec la v1.2). Pour le rattrapage (R3), deux usages sont proposés :
-
-- **Option A — âge de la mesure (recommandée pour R3)** : quand le bit `0x20` (rattrapage) vaut 1, les octets 9–10 (uint16 big-endian) donnent l'**ancienneté de la mesure en minutes** depuis son acquisition (0–65534 min, soit jusqu'à 45 jours ; `0xFFFF` = inconnue) ; l'octet 11 reste à `0x00`. La chaîne de collecte peut ainsi replacer la mesure à son instant réel. Hors rattrapage, les octets 9–11 restent à `0x00`.
-- **Option B — regroupement de mesures (proposition L1)** : en régime nominal, les octets 9–11 (int8[3]) portent les écarts en cm signés (bornés à [−127, +127] ; −128 = mesure absente) entre chacune des 3 mesures valides précédentes et la mesure courante.
-
-**Règle de gouvernance** : l'activation de l'une ou l'autre option (ou d'un mode mixte selon le bit `0x20`) demande un accord explicite entre Brest et Rennes avant déploiement.
-
-## Trame downlink (tâche R6)
-
-Mise à jour du seuil capteur à distance, dans les fenêtres RX1/RX2 de la classe A.
-
-- **fPort = 10**, dédié à la configuration (distinct de la télémétrie).
-- **Confirmed downlink** recommandé, pour vérifier que le nœud a bien reçu la consigne.
-
-| Champ | Octet | Taille | Type | Description |
-|---|---|---|---|---|
-| `type_cmd` | 0 | 1 o | uint8 | `0x01` = mise à jour du seuil capteur (mm) ; autres valeurs rejetées |
-| `valeur` | 1–2 | 2 o | uint16 | Valeur cible, big-endian (0–65534). `0xFFFF` = désactiver / réinitialiser |
-| `flags_cmd` | 3 | 1 o | uint8 | Bit 0 (`0x01`) = appliquer immédiatement ; bits 1–7 réservés (0) |
-
-Exemple : seuil capteur à 450 mm (`0x01C2`), appliqué immédiatement :
-
-```
-01 01 C2 01
-```
-
-Traitement côté nœud :
-
-1. Vérifier la réception sur fPort 10, une taille exacte de 4 octets et une valeur valide.
-2. Mettre à jour le seuil capteur en mémoire (et en mémoire non volatile pour le garder après une veille ou un redémarrage).
-3. Sans downlink reçu, continuer normalement sans bloquer le cycle.
-
-## Points ouverts (non tranchés par la v1.3)
-
-| N° | Point | Hypothèse de travail de l'équipe B | À trancher par |
+| Masque | Nom | Origine | V1 |
 |---|---|---|---|
-| 1 | Usage des octets 9–11 : option A, option B ou mode mixte | Octets émis à `0x00` et ignorés tant que Brest n'a pas validé | Brest et Rennes |
-| 2 | Bits 1 à 3 optionnels selon l'implémentation ESP32 | Les décoder s'ils sont présents, sans en dépendre | Brest |
-| 3 | Statut du document : « proposition » | Le décodeur (`trame/decodeur/codec.js`) et l'émulateur sont encore en v1.2 (bit 0 = alerte ≥ 300 mm, bits 1–7 à 0) : à migrer | Validation par Brest |
+| `0x01` | alerte seuil (seuil du nœud) | v1.4 | émis |
+| `0x02` | mesure indisponible | v1.4 | émis |
+| `0x04` | libre | v1.4 | 0, ignoré |
+| `0x08` | mode éco | v1.4 | émis |
+| `0x10` | trame groupée | v1.4 | émis |
+| `0x20` | défaut radio | v1.4 | affecté, émission V2 |
+| `0x40` | **rattrapage** : trame renvoyée depuis le tampon du nœud après une coupure radio, avec son `seq` d'origine | **extension Rennes** | émis par l'émulateur Rennes ; V2 pour Brest |
+| `0x80` | défaut SD | v1.4 | affecté, émission V2 |
+
+## 4 Octets 9-11
+
+| Cas | Contenu |
+|---|---|
+| trame simple | `00 00 00` |
+| trame groupée (`0x10`, toujours avec `0x08`) | `reserved[k] = (Lk − L4) / 10`, int8 en cm, arrondi au cm ; L4 = `water_mm` (v1.4 §7) |
+| rattrapage (`0x40`) | `00 00 00` en V1 (l'heure d'origine de la mesure est une évolution V2) |
+
+Une trame ne peut pas être à la fois groupée et de rattrapage.
+
+## 5 Règles de réception côté Rennes (v1.4 §10, complétées)
+
+1. Rejeter une trame qui ne fait pas 12 octets ou dont `node_id` = 0.
+2. Bit `0x02` : « mesure indisponible », aucune alerte de crue, même si le bit `0x01` est présent.
+3. Bit `0x10` : vérifier le bit `0x08` et un `water_mm` valide, reconstruire L1 à L3, les dater à −3, −2, −1 × `next_min`, et compter 4 relevés. Sinon, journaliser l'anomalie et ignorer le groupement.
+4. `seq` : un saut de 4 sur une trame groupée est normal (relevés `seq − 3` à `seq − 1`) ; un doublon ne crée pas de relevé.
+5. Bit `0x40` : la trame est une ancienne mesure ; elle n'est jamais prise pour la mesure actuelle et ne déclenche pas d'alerte nouvelle.
+6. Bits `0x20` ou `0x80` : journaliser l'incident sans rejeter la mesure.
+7. Capteur muet : en mode éco (bit `0x08`), la trame suivante est attendue après 4 × `next_min`.
+8. Horodatage à la réception, en UTC.
+
+## 6 Extension Rennes : message descendant (fPort 10, 4 octets)
+
+Repris de la v1.3, **optionnel pour le nœud de Brest** (qui règle aujourd'hui son seuil par USB) : `type_cmd` (`0x01` = seuil du nœud en mm) · `valeur` sur 2 octets (`0xFFFF` = désactiver) · `flags_cmd` (bit 0 = appliquer tout de suite). Exemple, 450 mm tout de suite : `01 01 C2 01`. Confirmed downlink recommandé. Le nœud vérifie fPort 10 et 4 octets exactement ; sans message, il continue.
+
+## 7 Trames de test communes (v1.4 §9)
+
+| Cas | Trame |
+|---|---|
+| alerte, 310 mm, 3,15 V, seq 157 | `00 03 01 36 91 00 9D 01 05 00 00 00` |
+| mesure indisponible | `00 03 FF FF 91 00 9D 02 05 00 00 00` |
+| mode éco calme, 980 mm, seq 158 | `00 03 03 D4 91 00 9E 08 05 00 00 00` |
+| trame groupée : 980, 1010, 1050, 1100 mm, seq 160 | `00 03 04 4C 91 00 A0 18 05 F4 F7 FB` |
+| rattrapage (extension Rennes), seq 150 renvoyé | `00 03 01 2C 91 00 96 40 05 00 00 00` |

@@ -59,12 +59,14 @@ Une trame illisible (pas de `payload_hex`, mauvaise longueur, `node_id` = 0) est
   - ce seq avait été compté comme perdu : **trame reçue en retard** (le capteur renvoie ses mesures après une coupure radio). Elle n'est **pas** publiée sur `pce92/mesures` : la trame ne donne pas l'heure de mesure (options A et B du contrat v1.3 non activées), et une ancienne mesure ne doit pas déclencher une alerte nouvelle (L1, annexe A). Elle est publiée dans un événement `trame_en_retard`, avec sa mesure et une **heure de mesure estimée** (dernière trame reçue − retard × `next_min`). Elle est donc gardée dans le journal des événements, et elle ne compte plus comme perdue ;
   - sinon : **retour en arrière du compteur** (redémarrage du nœud, choix B1 hors contrat). La mesure est gardée, un événement `retour_seq` est publié, et la mémoire du nœud repart de cette trame.
 
-**Bit rattrapage (contrat v1.3, `0x20`).** Le nœud le lève sur une trame qu'il réémet depuis son tampon après une coupure radio (R3) :
+**Bit rattrapage (contrat v1.5, `0x40` ; `0x20` en v1.3).** Le nœud le lève sur une trame qu'il réémet depuis son tampon après une coupure radio (R3) :
 - la trame réémise est comparée à l'originale **sans ce bit** : si elle a déjà été reçue, c'est un doublon en retard ;
 - une trame plus ancienne que la dernière reçue, avec ce bit, est toujours une **trame reçue en retard** (jamais un redémarrage du nœud) ;
 - une trame qui **suit** la dernière reçue mais porte ce bit (le nœud vide son tampon) : le compteur est suivi normalement, les pertes sont signalées, mais la mesure part dans un événement `trame_en_retard` (`mesure_estimee_a` = `null` : heure inconnue tant que l'option A n'est pas activée), pas comme mesure actuelle.
 
-Chaque mesure publiée porte aussi les bits du status : `status`, `seuil_capteur_actif`, `defaut_capteur`, `mode_eco`, `batterie_faible`, `rattrapage`.
+Chaque mesure publiée porte aussi les bits du status : `status`, `seuil_capteur_actif`, `defaut_capteur`, `mode_eco`, `batterie_faible`, `rattrapage`, `trame_groupee`, `defaut_radio`, `defaut_sd` (`batterie_faible` est calculée à partir de la tension, sous 3,20 V).
+
+**Trame groupée du mode éco (contrat v1.5, bits `0x08` + `0x10`).** Le nœud de Brest envoie une trame pour 4 relevés : le dernier dans `water_mm`, les 3 précédents en écarts dans les octets 9 à 11, et le `seq` du 4e relevé. S2 publie alors 4 mesures (`seq − 3` à `seq`), les 3 premières datées à −3, −2 et −1 × `next_min` et marquées `releve_groupe`. Le saut de `seq` de 4 n'est pas compté comme une perte. En mode éco, la trame suivante est attendue après 4 × `next_min` (tableau de bord et moteur d'alerte).
 
 Node-RED garde en mémoire, pour chaque nœud, le dernier seq, les **64 dernières trames reçues** et les seq perdus récents. Une trame plus ancienne que ces 64 trames est traitée comme un redémarrage.
 

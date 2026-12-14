@@ -83,6 +83,6 @@ tampon=0;ecrases=0
   OK     seq des trames actuelles continu
   OK     mesures perdues pendant la coupure : 10
   OK     toutes rattrapées, dans l'ordre, avec leur seq d'origine
-  OK     bit 0x20 levé sur chaque trame rattrapée, jamais sur une actuelle
+  OK     bit 0x40 levé sur chaque trame rattrapée, jamais sur une actuelle
   OK     une seule ancienne trame par cycle, après une actuelle acquittée
   OK     tampon vide à la fin

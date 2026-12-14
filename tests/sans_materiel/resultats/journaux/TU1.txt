@@ -1,1 +1,1 @@
-Trame v1.2 : 00 03 01 36 82 00 9D 01 05 00 00 00 -> OK (identique au contrat)
+Trame v1.5 : 00 03 01 36 91 00 9D 01 05 00 00 00 -> OK (identique au contrat)

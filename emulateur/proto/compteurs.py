@@ -103,7 +103,7 @@ def encode_stub(mesure: Mesure, seq: int, alerte: bool, next_min: int,
                 node_id: int = 3) -> bytes:
     """Trame 12 octets au format du contrat v1.2 (en attendant l'encodeur E1).
 
-    node_id (2) | water_mm (2) | batt_5mv (1) | seq (2) | status (1) |
+    node_id (2) | water_mm (2) | batt_10mv (1) | seq (2) | status (1) |
     next_min (1) | reserved (3). Batterie = 0xFF (inconnue) ; bit 0 de status =
     alerte (D5) ; next_min = période courante du mode, en minutes (D6).
     """

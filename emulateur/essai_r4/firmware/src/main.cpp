@@ -27,7 +27,7 @@ uint8_t appKey[] = LORAWAN_APP_KEY;
 EtatR3 r3;
 uint16_t seq = 0;
 
-// rattrapage = true pour une trame renvoyée depuis le tampon : bit 5 (0x20) du status,
+// rattrapage = true pour une trame renvoyée depuis le tampon : bit 6 (0x40, contrat v1.5) du status,
 // contrat v1.3, pour que la plateforme ne la prenne pas pour la mesure actuelle (anomalie A7).
 static bool envoyer(const Mesure& m, uint16_t s, bool rattrapage = false) {
   uint8_t trame[12];

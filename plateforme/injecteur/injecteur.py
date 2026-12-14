@@ -9,8 +9,8 @@ Deux formats de publication :
   brut       (par défaut) la trame en hexadécimal + l'heure de réception + la qualité du signal,
              sur pce92/uplink. Plus simple à lire ; S2 traite les deux formats de la même façon.
 
-Octet status (contrat v1.3) : bit 0 seuil capteur atteint (niveau >= --seuil), bit 3 batterie
-faible (sous 3,20 V), bit 4 mesure invalide, bit 5 rattrapage (trame renvoyée plus tard).
+Octet status (contrat v1.5) : bit 0 alerte seuil (niveau >= --seuil), bit 1 mesure indisponible,
+bit 6 rattrapage (0x40, trame renvoyée plus tard). Batterie en pas de 10 mV depuis 1,70 V.
 
 Exemples :
   python injecteur.py --liste
@@ -37,42 +37,39 @@ TOPIC_BRUT = "pce92/uplink"
 
 
 # ---------------------------------------------------------------------------
-# 1. Fabriquer la trame de 12 octets (contrat v1.3)
+# 1. Fabriquer la trame de 12 octets (contrat v1.5)
 # ---------------------------------------------------------------------------
-def volts_vers_5mv(batt_v):
-    """Tension en V -> octet batt_5mv (0xFF si inconnue)."""
+def volts_vers_10mv(batt_v):
+    """Tension en V -> octet batt_10mv (contrat v1.5 : 1,70 V + n × 0,01 V ; 0xFF si inconnue)."""
     if batt_v is None:
         return 255
-    return min(max(round((batt_v - 2.50) / 0.005), 0), 254)
+    return min(max(round((batt_v - 1.70) / 0.010), 0), 254)
 
 
-# Bits de l'octet status (contrat v1.3) en plus du bit 0.
-BIT_BATTERIE_FAIBLE = 0x08
-BIT_MESURE_INVALIDE = 0x10
-BIT_RATTRAPAGE = 0x20
-BATT_FAIBLE_V = 3.20   # exemple du contrat v1.3 pour le bit batterie faible
+# Bits de l'octet status (contrat v1.5) en plus du bit 0. Plus de bit « batterie faible » :
+# la plateforme la calcule à partir de la tension.
+BIT_INDISPONIBLE = 0x02
+BIT_RATTRAPAGE = 0x40
 
 
 def bits_status(etape, renvoi=False):
-    """Bits 3 à 5 du status, comme les lèverait le nœud pour cette étape."""
+    """Bits 1 et 6 du status, comme les lèverait le nœud pour cette étape."""
     bits = 0
-    if etape["batt_v"] is not None and etape["batt_v"] < BATT_FAIBLE_V:
-        bits |= BIT_BATTERIE_FAIBLE
     if etape["water_mm"] is None:
-        bits |= BIT_MESURE_INVALIDE
+        bits |= BIT_INDISPONIBLE
     if renvoi:
         bits |= BIT_RATTRAPAGE
     return bits
 
 
-def encoder_trame(node_id, water_mm, batt_5mv, seq, alert, next_min, bits=0):
-    """Encode une trame (big-endian, contrat v1.3). water_mm None = mesure invalide (0xFFFF).
+def encoder_trame(node_id, water_mm, batt_10mv, seq, alert, next_min, bits=0):
+    """Encode une trame (big-endian, contrat v1.5). water_mm None = mesure invalide (0xFFFF).
     alert = bit 0 (seuil capteur atteint) ; bits = autres bits du status (bits_status)."""
     water = 65535 if water_mm is None else min(water_mm, 65534)
     return (
         node_id.to_bytes(2, "big")
         + water.to_bytes(2, "big")
-        + batt_5mv.to_bytes(1, "big")
+        + batt_10mv.to_bytes(1, "big")
         + (seq % 65536).to_bytes(2, "big")
         + ((1 if alert else 0) | bits).to_bytes(1, "big")
         + next_min.to_bytes(1, "big")
@@ -215,7 +212,7 @@ def ecrire_dernier_seq(node_id, seq):
 # Programme principal
 # ---------------------------------------------------------------------------
 def lire_arguments():
-    p = argparse.ArgumentParser(description="Injecteur de trames de test (tâche S5, contrat v1.3).")
+    p = argparse.ArgumentParser(description="Injecteur de trames de test (tâche S5, contrat v1.5).")
     p.add_argument("--scenario", choices=sorted(SCENARIOS), help="scénario à rejouer")
     p.add_argument("--liste", action="store_true", help="affiche les scénarios disponibles")
     p.add_argument("--format", choices=["brut", "chirpstack"], default="brut",
@@ -269,7 +266,7 @@ def main():
     for env in envois:
         e = env["etape"]
         env["alerte"] = e["water_mm"] is not None and e["water_mm"] >= args.seuil
-        env["octets"] = encoder_trame(args.node_id, e["water_mm"], volts_vers_5mv(e["batt_v"]),
+        env["octets"] = encoder_trame(args.node_id, e["water_mm"], volts_vers_10mv(e["batt_v"]),
                                       env["seq"], env["alerte"], args.periode,
                                       bits_status(e, renvoi=env["type"] == "renvoi"))
 

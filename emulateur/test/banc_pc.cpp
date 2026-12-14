@@ -43,8 +43,8 @@ extern "C" {
 }
 
 static const uint16_t NODE_ID       = 3;     // nœud émulé (0 interdit, règle 1)
-static const uint8_t  BATT_INCONNUE = 0xFF;  // contrat v1.2 : tension inconnue
-static const uint8_t  STATUS_ALERTE = 0x01;  // contrat v1.2 : bit 0
+static const uint8_t  BATT_INCONNUE = 0xFF;  // contrat v1.5 : tension inconnue
+static const uint8_t  STATUS_ALERTE = 0x01;  // contrat v1.5 : bit 0 (alerte seuil)
 static const uint8_t  TAILLE_TRAME  = 12;
 
 // --- E4 : lecture du scénario (sur ESP32 : tableau en flash) -----------------
@@ -170,13 +170,13 @@ static void campagne(const std::vector<Mesure>& v, const char* scenario, Mode mo
 }
 
 static int test_v12() {
-    // Contrat v1.2, section 8 : nœud 3, 310 mm, 3,15 V, seq 157, alerte, 5 min.
+    // Contrat v1.4/v1.5, section 9 : nœud 3, 310 mm, 3,15 V (0x91 en pas de 10 mV), seq 157, alerte, 5 min.
     const uint8_t attendu[TAILLE_TRAME] =
-        {0x00,0x03,0x01,0x36,0x82,0x00,0x9D,0x01,0x05,0x00,0x00,0x00};
+        {0x00,0x03,0x01,0x36,0x91,0x00,0x9D,0x01,0x05,0x00,0x00,0x00};
     uint8_t t[TAILLE_TRAME];
-    encoder_trame(3, 310, 0x82, 157, STATUS_ALERTE, 5, t);
+    encoder_trame(3, 310, 0x91, 157, STATUS_ALERTE, 5, t);
     bool ok = memcmp(t, attendu, TAILLE_TRAME) == 0;
-    printf("Trame v1.2 : ");
+    printf("Trame v1.5 : ");
     for (int k = 0; k < TAILLE_TRAME; ++k) printf("%02X ", t[k]);
     printf("-> %s\n", ok ? "OK (identique au contrat)" : "ERREUR");
     return ok ? 0 : 1;

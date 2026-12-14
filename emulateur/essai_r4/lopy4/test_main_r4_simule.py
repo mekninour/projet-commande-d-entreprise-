@@ -1,7 +1,7 @@
 # Test de main_r4.py sur PC, avec une pile LoRa simulée (pas de carte) :
 #   python3 test_main_r4_simule.py
 # Simule une coupure radio (pas d'acquittement) entre le 6e et le 15e envoi
-# actuel, puis vérifie le rattrapage : seq d'origine, bit 0x20, une seule
+# actuel, puis vérifie le rattrapage : seq d'origine, bit 0x40, une seule
 # ancienne trame par cycle, aucune perdue, ordre conservé.
 import os, sys, types, struct, binascii, tempfile
 
@@ -32,6 +32,7 @@ lora = None
 class FauxSocket:
     def setsockopt(self, *a): pass
     def setblocking(self, b): pass
+    def bind(self, port): pass
     def send(self, octets):
         n = len(envoyees) + 1
         ack = n not in COUPURE
@@ -75,8 +76,8 @@ def verifier(nom, cond):
     print(('  OK     ' if cond else '  ÉCHEC  ') + nom)
 
 t = [(struct.unpack('>HHBHBB3s', o), a) for o, a in envoyees]
-actuelles = [(x, a) for x, a in t if not x[4] & 0x20]
-rattrapees = [(x, a) for x, a in t if x[4] & 0x20]
+actuelles = [(x, a) for x, a in t if not x[4] & 0x40]
+rattrapees = [(x, a) for x, a in t if x[4] & 0x40]
 perdues = [x[3] for x, a in actuelles if not a]
 recues_r = [x[3] for x, a in rattrapees if a]
 verifier('trames de 12 octets, node_id 78, octets 9-11 à 0',
@@ -84,12 +85,12 @@ verifier('trames de 12 octets, node_id 78, octets 9-11 à 0',
 verifier('seq des trames actuelles continu', [x[3] for x, a in actuelles] == list(range(1, len(actuelles) + 1)))
 verifier('mesures perdues pendant la coupure : %d' % len(perdues), len(perdues) >= 5)
 verifier('toutes rattrapées, dans l\'ordre, avec leur seq d\'origine', recues_r == perdues)
-verifier('bit 0x20 levé sur chaque trame rattrapée, jamais sur une actuelle',
-         all(x[4] & 0x20 for x, a in rattrapees) and not any(x[4] & 0x20 for x, a in actuelles))
+verifier('bit 0x40 levé sur chaque trame rattrapée, jamais sur une actuelle',
+         all(x[4] & 0x40 for x, a in rattrapees) and not any(x[4] & 0x40 for x, a in actuelles))
 # Une trame rattrapée ne part qu'après une trame actuelle acquittée, et une seule par cycle.
 precedent_ok = True
 for (x, a) in t:
-    if x[4] & 0x20:
+    if x[4] & 0x40:
         precedent_ok &= derniere_actuelle_ok and not deja
         deja = True
     else:

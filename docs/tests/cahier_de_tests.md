@@ -16,6 +16,8 @@ Ce cahier rassemble **tous les tests du projet, réussis et échoués**, avec le
 | Chaîne complète sur PC (15 contrôles) | 15 | 0 | 0 |
 | Essais sur matériel | 5 | 0 | voir §4 |
 
+**Contrat v1.5 (13/12, soir)** : la chaîne est alignée sur la v1.4 de Brest (batterie, bits d'état, trames groupées) ; le rattrapage passe au bit `0x40`. Toutes les suites repassent, et les alertes des 11 crues (TI5) sont identiques à celles d'avant l'alignement. Chaîne complète sur PC : 14/14.
+
 **À retenir** : la chaîne fonctionne de bout en bout ; le gain est mesuré et reproductible. Les tests du 13/12 ont révélé trois défauts. Deux sont corrigés et vérifiés sur PC le jour même : des mesures rattrapées après une coupure radio prises pour des mesures actuelles (A7), et une fausse alerte du moteur sur deux valeurs aberrantes consécutives (A1). Le troisième, une alerte critique envoyée à OPAL sur un pic isolé (A2), est devenu réglable, mais le comportement par défaut ne change pas. La correction A7 reste à valider sur la carte (§4, M4).
 
 ## 2. Tests sans matériel
@@ -36,11 +38,11 @@ Prérequis : compilateur C/C++ et `make`, Node.js, Python 3. Pour `--chaine` : M
 | N° | Test | Objectif | Résultat | Preuve |
 |---|---|---|---|---|
 | TU1 | Encodeur C (`make -C emulateur test`) | la trame de référence du contrat est produite à l'octet près | ✅ réussi | `00 03 01 36 82 00 9D 01 05 00 00 00` identique au contrat |
-| TU2 | Décodeur ChirpStack (`trame/decodeur/test_codec.js`) | décodage v1.3, valeurs spéciales, rejets | ✅ 18/18 | journal `TU2.txt` |
-| TU3 | Node-RED S2 (`plateforme/flows/test_s2.js`) | contrôle des seq : pertes, doublons, trames en retard, redémarrages, uplinks ChirpStack | ✅ 45/45 | journal `TU3.txt` |
-| TU4 | Injecteur (`plateforme/injecteur/test_injecteur.py`) | les 10 scénarios de test génèrent les bonnes trames | ✅ 22/22 | journal `TU4.txt` |
+| TU2 | Décodeur ChirpStack (`trame/decodeur/test_codec.js`) | décodage v1.5 (batterie 10 mV, bits de Brest, trame groupée, trames de test de la v1.4), valeurs spéciales, rejets | ✅ 23/23 | journal `TU2.txt` |
+| TU3 | Node-RED S2 (`plateforme/flows/test_s2.js`) | contrôle des seq : pertes, doublons, trames en retard, redémarrages, uplinks ChirpStack ; trames groupées du mode éco (saut de 4, 4 relevés datés) | ✅ 53/53 | journal `TU3.txt` |
+| TU4 | Injecteur (`plateforme/injecteur/test_injecteur.py`) | les 10 scénarios de test génèrent les bonnes trames | ✅ 24/24 | journal `TU4.txt` |
 | TU5 | Réglages du moteur d'alerte (`test_parametres.py`) | tous les réglages AL4 se lisent du JSON ou de `seuils.csv`, sans redémarrage | ✅ réussi | journal `TU5.txt` |
-| TU6 | Capteurs muets (`test_capteurs_muets.py`) | échéance 2 × next_min + 5 min, objet « muet » publié une fois, retour du capteur | ✅ réussi (voir A3) | journal `TU6.txt` |
+| TU6 | Capteurs muets (`test_capteurs_muets.py`) | échéance 2 × next_min + 5 min (× 4 en mode éco, v1.5), objet « muet » publié une fois, retour du capteur | ✅ réussi (voir A3) | journal `TU6.txt` |
 | TU7 | Relais OPAL (`test_relais_opal.py`) | format G2, transitions TRIGGERED / ACTIVE / RESOLVED, file d'attente | ✅ 12/12 | journal `TU7.txt` |
 | TU8 | Sauvegarde et restauration (`passerelle/resilience/sauvegarde/tests`) | sauvegarde SQLite + PostgreSQL, 7 copies, refus d'une copie modifiée, restauration | ✅ 8/8 (sur PC) | journal `TU8.txt` |
 | TU9 | Modèle d'autonomie (`autonomie.py --verifier`) | le modèle redonne les chiffres du L1 | ✅ 8/8 | journal `TU9.txt` |

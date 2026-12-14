@@ -1,5 +1,7 @@
 Trames partagées (exemples_trames.csv)
-  OK     exemple_officiel_v1_2
+  OK     exemple_v1_4_alerte
+  OK     v1_4_mesure_indisponible
+  OK     v1_4_mode_eco_calme
   OK     normal_30min
   OK     mesure_invalide_batt_inconnue
   OK     bornes_hautes
@@ -24,4 +26,4 @@ Pertes, coupures et renvois
   OK     retransmission_differee : seq 5 à 7 perdues, puis renvoi des seq 4 à 7 après la seq 9
   OK     retransmission_differee : la seq 10 garde son créneau habituel (9 × 30 min)
 
-22 réussi(s), 0 échec(s)
+24 réussi(s), 0 échec(s)

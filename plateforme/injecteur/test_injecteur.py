@@ -12,7 +12,7 @@ import csv
 import sys
 from datetime import datetime, timezone
 
-from injecteur import RACINE_DEPOT, bits_status, decoder_avec_codec, encoder_trame, planifier, volts_vers_5mv
+from injecteur import RACINE_DEPOT, bits_status, decoder_avec_codec, encoder_trame, planifier, volts_vers_10mv
 from scenarios import SCENARIOS, generer
 
 SEUIL = 300
@@ -52,7 +52,7 @@ for nom in sorted(SCENARIOS):
     envois = plan(nom)
     etapes = [env["etape"] for env in envois]
     alertes = [e["water_mm"] is not None and e["water_mm"] >= SEUIL for e in etapes]
-    trames = [encoder_trame(3, e["water_mm"], volts_vers_5mv(e["batt_v"]), env["seq"], a, 30,
+    trames = [encoder_trame(3, e["water_mm"], volts_vers_10mv(e["batt_v"]), env["seq"], a, 30,
                             bits_status(e, env["type"] == "renvoi"))
               for env, e, a in zip(envois, etapes, alertes)]
     resultats = decoder_avec_codec(trames)

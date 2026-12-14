@@ -292,10 +292,22 @@ def construit_json(node_id, site, seuil, hauteur, etat, cause, tendance, vitesse
 # ==============================================================================
 
 def echeance_capteur(suivi, params):
-    """Heure limite de la prochaine trame : dernière trame + facteur × next_min + marge."""
+    """Heure limite de la prochaine trame : dernière trame + facteur × next_min + marge.
+    Contrat v1.5 : next_min est le délai de réveil ; en mode éco, le nœud n'émet qu'une trame
+    toutes les 4 mesures (trame groupée), la trame suivante est donc attendue 4 fois plus tard."""
     next_min = suivi.get("next_min") or params["muet_next_min_defaut"]
+    if suivi.get("mode_eco"):
+        next_min *= 4
     delai = params["muet_facteur_next_min"] * next_min + params["muet_marge_min"]
     return suivi["dernier_datetime"] + timedelta(minutes=delai)
+
+
+def mode_eco_de_trame(payload_hex):
+    """Bit 3 (0x08, mode éco) de l'octet status d'une trame enregistrée, False si illisible."""
+    try:
+        return (int(str(payload_hex)[14:16], 16) & 0x08) != 0
+    except (TypeError, ValueError):
+        return False
 
 
 def params_capteur(node_id, csv_path=CSV_SEUILS_PATH, json_path=PARAMETRES_PATH):
@@ -318,7 +330,7 @@ def charger_echeances_depuis_base(db_path=DB_SQLITE_PATH, csv_path=CSV_SEUILS_PA
         conn = ouvrir_base(db_path)
         try:
             dernieres = conn.execute("""
-                SELECT m.node_id, m.received_at, m.next_min
+                SELECT m.node_id, m.received_at, m.next_min, m.payload_hex
                 FROM mesures m
                 WHERE m.received_at = (SELECT MAX(received_at) FROM mesures WHERE node_id = m.node_id)
                 GROUP BY m.node_id
@@ -338,7 +350,7 @@ def charger_echeances_depuis_base(db_path=DB_SQLITE_PATH, csv_path=CSV_SEUILS_PA
 
     repris = 0
     with verrou:
-        for node_id, received_at, next_min in dernieres:
+        for node_id, received_at, next_min, payload_hex in dernieres:
             try:
                 site, seuil, _ = requete_capteur(node_id, csv_path)
             except (OSError, ValueError) as e:
@@ -350,6 +362,7 @@ def charger_echeances_depuis_base(db_path=DB_SQLITE_PATH, csv_path=CSV_SEUILS_PA
                 "dernier_datetime": lire_date(received_at),
                 "received_at": received_at,
                 "next_min": next_min,
+                "mode_eco": mode_eco_de_trame(payload_hex),
                 "site": site,
                 "seuil": seuil,
                 "derniere_hauteur": hauteurs.get(node_id),
@@ -438,6 +451,7 @@ def on_message(client, userdata, msg):
                 "dernier_datetime": maintenant(),
                 "received_at": mesure["received_at"],
                 "next_min": mesure.get("next_min"),
+                "mode_eco": bool(mesure.get("mode_eco")),
                 "site": site,
                 "seuil": seuil,
                 "derniere_hauteur": mesure["water_mm"] if mesure_valide else precedent_suivi.get("derniere_hauteur"),

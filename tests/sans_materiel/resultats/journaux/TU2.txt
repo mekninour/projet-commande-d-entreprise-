@@ -1,24 +1,29 @@
 Trames partagées (exemples_trames.csv)
-  OK     exemple_officiel_v1_2
+  OK     exemple_v1_4_alerte
+  OK     v1_4_mesure_indisponible
+  OK     v1_4_mode_eco_calme
   OK     normal_30min
   OK     mesure_invalide_batt_inconnue
   OK     bornes_hautes
 Interprétation des champs
-  OK     exemple officiel : 310 mm, 3,15 V, alerte, prochain envoi 5 min
-  OK     batterie : 0x00 -> 2,50 V et 0xFE -> 3,77 V
+  OK     exemple v1.4 : 310 mm, 3,15 V, alerte, réveil 5 min
+  OK     batterie : relevés de test de la v1.4 (1,70 / 3,00 / 3,15 / 3,20 / 3,70 / 4,20 V)
+  OK     batterie faible calculée (< 3,20 V), plus de bit
   OK     valeurs spéciales : water 0xFFFF invalide, batterie 0xFF et next_min 0xFF inconnus
   OK     status 0x00 -> pas d'alerte
-  OK     status 0x80 (bit réservé en v1.3) -> pas d'alerte + avertissement
-Bits de status (contrat v1.3)
-  OK     chaque bit 0 à 5 se lit seul, par masque
-  OK     bits cumulés : 0x2D -> seuil capteur, mode éco, batterie faible, rattrapage
-  OK     mesure invalide : 0xFFFF + bit 4 -> cohérent, sans avertissement
-  OK     bit 4 levé avec un niveau valide -> avertissement
-  OK     0xFFFF sans bit 4 (encodeur v1.2) -> accepté sans avertissement
-  OK     octets réservés 9-11 non nuls -> ignorés
+Bits de status (contrat v1.5)
+  OK     chaque bit se lit seul, par masque
+  OK     0x09 = alerte + mode éco (exemple v1.4 §6.1)
+  OK     bit 2 (libre) -> ignoré, avertissement
+  OK     mesure indisponible : 0xFFFF + bit 1 -> pas d'alerte, sans avertissement
+  OK     bit 0 présent par erreur avec bit 1 -> pas d'alerte (v1.4 §10.3)
+  OK     rattrapage 0x40 : bit lu, 0x20 = défaut radio (pas rattrapage)
+  OK     trame groupée v1.4 §7 : 980, 1010, 1050 puis 1100 mm
+  OK     bit 4 sans mode éco -> groupement ignoré, avertissement
+  OK     octets 9-11 non nuls sans bit 4 -> ignorés
 Trames rejetées ou suspectes
   OK     trame de 4 octets -> erreur
   OK     node_id = 0 -> trame rejetée (règle 1)
   OK     next_min = 0 -> avertissement
 
-18 réussi(s), 0 échec(s)
+23 réussi(s), 0 échec(s)

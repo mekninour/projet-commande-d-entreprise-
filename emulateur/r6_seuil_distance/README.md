@@ -3,7 +3,7 @@
 Réalisation de la tâche R6 selon le contrat d'interface v1.3 (section « Trame downlink »). L'étude (principe, travail côté Brest, coût en énergie) est dans [`docs/documentation_r6.md`](../../docs/documentation_r6.md).
 
 ```
-Node-RED, page « Seuil capteur (R6) »                        LoPy4 (classe A)
+Node-RED, page « Seuil d'envoi de la carte (R6) »            LoPy4 (classe A)
   formulaire : capteur, seuil, immédiat                        │
         │ 01 | seuil (2 o) | flags, fPort 10, confirmed        │
         ▼                                                      │

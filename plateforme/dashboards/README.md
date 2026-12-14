@@ -9,7 +9,7 @@ Les deux vues, faites avec **Node-RED Dashboard 2.0** (`@flowfuse/node-red-dashb
 | **AL5 – Vue simple** | `/dashboard/simple` | la mairie, sur téléphone | une carte par capteur, **triées du plus urgent au moins urgent** : l'**état** en couleur (NORMAL en vert, ALERTE en rouge, DONNÉES INDISPONIBLES en gris), la hauteur courante en cm, la tendance, le seuil d'alerte, la cause de l'alerte (seuil dépassé ou montée rapide) ou le temps avant dépassement s'il est proche (moins de 2 h), l'action à mener, l'heure de la dernière trame |
 | **Historique** | `/dashboard/historique` | l'équipe, la mairie | on choisit un capteur et une période (24 h, 48 h, 7 jours, 30 jours) : la courbe du niveau avec le seuil actuel, un résumé (mesures reçues, trames perdues, taux de réception, mesures invalides, niveau maximal, mesures au-dessus du seuil), les événements de la période, et un lien d'export CSV |
 | **AL6 – Vue technique** | `/dashboard/technique` | l'équipe, l'expert | **une tuile par capteur, triées du plus urgent au moins urgent** (alerte, données indisponibles, dépassement proche, normal), avec l'état, le niveau, la tendance, une mini-courbe avec le seuil (même axe de temps pour toutes les tuiles), les trames perdues et l'âge de la dernière trame ; en dessous, **les grandes courbes du capteur choisi** (niveau avec seuil, batterie) ; l'état de chaque capteur (état et d'où il vient, dernière trame, prochaine attendue, niveau, seuil, tendance et vitesse en mm/h, temps avant dépassement, seuil capteur atteint (bit 0 du status), état du nœud (défaut capteur, batterie faible, mode éco : bits du status v1.3), batterie, signal, seq, trames perdues, taux de réception) ; l'état du récepteur ; les compteurs de trames perdues, doublons, rejets, retours de seq et trames reçues en retard ; les 10 derniers événements |
-| **Seuils d'alerte** | `/dashboard/seuils` | l'équipe, OPALimpact | le seuil d'alerte de chaque capteur (`seuils.csv`) : on le change, ou on ajoute un capteur, depuis le navigateur. La modification s'applique dès la prochaine mesure du capteur et est notée dans le journal des événements (voir « Modifier un seuil ») |
+| **Seuil d'alerte (serveur)** | `/dashboard/seuils` | l'équipe, OPALimpact | le seuil d'alerte de chaque capteur (`seuils.csv`) : on le change, ou on ajoute un capteur, depuis le navigateur. La modification s'applique dès la prochaine mesure du capteur et est notée dans le journal des événements (voir « Modifier un seuil ») |
 
 ## Règles des courbes et des dates
 
@@ -52,7 +52,7 @@ Elle relit la base de S3 **à la demande**, sans toucher à la vue en direct. El
 
 ## Modifier un seuil
 
-**Depuis le tableau de bord** : page **Seuils d'alerte** (`/dashboard/seuils`). Pour chaque capteur : le seuil actuel, un champ « Nouveau seuil (mm) » et un bouton *Enregistrer* (une confirmation est demandée). En bas : *Ajouter un capteur* (n° du capteur, site, seuil).
+**Depuis le tableau de bord** : page **Seuil d'alerte (serveur)** (`/dashboard/seuils`). Pour chaque capteur : le seuil actuel, un champ « Nouveau seuil (mm) » et un bouton *Enregistrer* (une confirmation est demandée). En bas : *Ajouter un capteur* (n° du capteur, site, seuil).
 - La page écrit dans `seuils.csv`, **le fichier que lit le moteur d'alerte**. Elle le relit juste avant d'écrire, pour ne pas écraser une modification faite entre-temps, et ne change que les colonnes `site` et `seuil_alerte` de la ligne visée (les autres colonnes, réglages propres à un capteur, sont gardées).
 - Le moteur relit le fichier à chaque mesure : **la prochaine mesure du capteur** utilise le nouveau seuil, et la ligne de seuil des courbes change à cet instant.
 - Chaque modification est publiée dans `pce92/evenements` (type `seuil_modifie`, ancien et nouveau seuil) : S3 l'enregistre, la vue technique et la page Historique l'affichent.
@@ -96,7 +96,7 @@ Prérequis : le flux **S2** (`plateforme/flows/s2_reception.json`) est déjà im
 
 Depuis un téléphone connecté au même Wi-Fi : `http://<adresse IP du PC>:1880/dashboard/simple`. L'adresse IP s'obtient avec `ipconfig`.
 
-**Page Seuils d'alerte : indiquer à Node-RED où est `seuils.csv`.**
+**Page Seuil d'alerte (serveur) : indiquer à Node-RED où est `seuils.csv`.**
 - Sur un PC : régler la variable avant de lancer Node-RED, dans la même invite de commandes :
   ```
   set PCE92_SEUILS=C:\Users\user\projet-commande-d-entreprise-\plateforme\config\seuils.csv
